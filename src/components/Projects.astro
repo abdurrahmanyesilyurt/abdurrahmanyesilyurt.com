@@ -82,7 +82,7 @@ const projects = cv.projects.map((project) => ({
               <h3 class="col-start-2 row-start-1 self-end font-serif text-2xl leading-tight transition-colors group-hover/summary:text-accent print:text-base">
                 {project.name}
               </h3>
-              <span class="col-start-2 row-start-2 mt-0.5 self-start font-mono text-[10.5px] leading-snug tracking-[0.1em] text-ink-2 uppercase print:text-[8.5px]">
+              <span class="col-start-2 row-start-2 mt-0.5 self-start font-mono text-[12px] leading-snug tracking-[0.1em] text-ink-2 uppercase print:text-[8.5px]">
                 {t(project.category, lang)}
                 {platforms && (
                   <>
@@ -100,12 +100,12 @@ const projects = cv.projects.map((project) => ({
 
               {project.role && (
                 <p class="text-[15px] leading-relaxed print:text-sm print:leading-snug">
-                  <span class="mr-2 font-mono text-[11px] tracking-[0.1em] text-ink-2 uppercase print:text-[9px]">{s.projectRole}</span>
+                  <span class="mr-2 font-mono text-[12px] tracking-[0.1em] text-ink-2 uppercase print:text-[9px]">{s.projectRole}</span>
                   {t(project.role, lang)}
                 </p>
               )}
 
-              <ul lang="en" class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.08em] text-ink-2 uppercase print:gap-x-2 print:gap-y-0 print:text-[9px]">
+              <ul lang="en" class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[12px] tracking-[0.08em] text-ink-2 uppercase print:gap-x-2 print:gap-y-0 print:text-[9px]">
                 {project.tech.map((tech) => (
                   <li>{tech}</li>
                 ))}
@@ -120,7 +120,7 @@ const projects = cv.projects.map((project) => ({
                           href={link.href}
                           target="_blank"
                           rel="noopener"
-                          class="inline-flex items-center gap-1.5 rounded-full border border-rule px-3.5 py-1.5 text-[13px] transition-colors hover:border-ink hover:text-accent"
+                          class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-rule px-4 text-[13px] transition-[color,border-color,scale] duration-150 ease-(--ease-ui) hover:border-ink hover:text-accent active:scale-[0.97]"
                         >
                           {link.label} <span aria-hidden="true">↗</span>
                         </a>
@@ -139,7 +139,7 @@ const projects = cv.projects.map((project) => ({
                         label={`${project.name} — ${t(project.qr.label, lang)}`}
                         class="block w-full rounded-md border border-rule"
                       />
-                      <figcaption class="mt-1.5 font-mono text-[10px] leading-tight text-ink-2 print:mt-1 print:text-[8px]">
+                      <figcaption class="mt-1.5 font-mono text-[12px] leading-tight text-ink-2 print:mt-1 print:text-[8px]">
                         {t(project.qr.label, lang)}
                       </figcaption>
                     </figure>

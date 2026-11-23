@@ -32,7 +32,7 @@
   --paper-2: light-dark(#f4f5f9, #0d0f17);
   --ink: light-dark(#0b0b10, #eef0f6);
   --ink-2: light-dark(#4a4a55, #a3a7b7);
-  --ink-3: light-dark(#7c7c8c, #6b7081);
+  --ink-3: light-dark(#646473, #858a9b);
   --rule: light-dark(#e4e4ec, #1c1f2c);
 
   --hue-1: light-dark(#2d5bff, #7c9bff);
@@ -44,6 +44,9 @@
 
   --accent: var(--hue-1);
   --pop: var(--hue-6);
+
+  /* Arayüz hareketlerinin ortak eğrisi: hızlı başlar, yumuşak oturur */
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Koyu temada açık gri fotoğraf zemini (3D sahne yüklenmeden görünen portre) parlamasın diye tül */
   --photo-veil: light-dark(rgb(13 13 18 / 0), rgb(13 13 18 / 0.18));
@@ -68,6 +71,15 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /* Sabit başlık (h-16) odaklanan ya da linkle gidilen öğeyi örtmesin */
+    scroll-padding-top: 5rem;
+  }
+
+  a,
+  button,
+  summary {
+    touch-action: manipulation;
   }
 
   body {
@@ -105,8 +117,10 @@ body::before {
 
 /*
  * Parlayan, eğilen kart. src/scripts/glow-cards.ts imlecin kart içindeki yerini (--mx/--my) ve eğimi
- * (--rx/--ry) yazar; kenar ışığı ve içteki spot ışığı imleci izler. Arka plan katmanları:
+ * (style.transform) yazar; kenar ışığı ve içteki spot ışığı imleci izler. Arka plan katmanları:
  * spot ışığı + kart zemini (padding-box), kenar ışığı + kenar rengi (border-box).
+ * --mx/--my kalıtılmaz: imleç her kıpırdadığında kartın içindeki tüm öğeler yeniden hesaplanmasın.
+ * Dururken transform yok; kartlar boşuna ayrı GPU katmanı olmasın.
  * components katmanında: Tailwind'in print:/hover: sınıfları bunu ezebilsin.
  */
 @property --glow-a {
@@ -115,16 +129,16 @@ body::before {
   initial-value: 0;
 }
 
-@property --rx {
-  syntax: "<angle>";
+@property --mx {
+  syntax: "<length-percentage>";
   inherits: false;
-  initial-value: 0deg;
+  initial-value: 50%;
 }
 
-@property --ry {
-  syntax: "<angle>";
+@property --my {
+  syntax: "<length-percentage>";
   inherits: false;
-  initial-value: 0deg;
+  initial-value: 50%;
 }
 
 @layer components {
@@ -134,19 +148,20 @@ body::before {
     --glow: var(--accent);
     border: 1px solid transparent;
     background:
-      radial-gradient(26rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--glow) calc(var(--glow-a) * 14%), transparent), transparent 65%) padding-box,
+      radial-gradient(26rem circle at var(--mx) var(--my), color-mix(in oklab, var(--glow) calc(var(--glow-a) * 14%), transparent), transparent 65%) padding-box,
       linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
-      radial-gradient(14rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--glow) calc(var(--glow-a) * 100%), transparent), transparent 70%) border-box,
+      radial-gradient(14rem circle at var(--mx) var(--my), color-mix(in oklab, var(--glow) calc(var(--glow-a) * 100%), transparent), transparent 70%) border-box,
       linear-gradient(var(--card-line), var(--card-line)) border-box;
-    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
     transition:
-      --glow-a 0.35s ease,
-      --rx 0.35s ease-out,
-      --ry 0.35s ease-out;
+      --glow-a 0.25s ease,
+      transform 0.3s var(--ease-ui);
   }
 
-  .glow-card:hover {
-    --glow-a: 1;
+  /* Yalnızca gerçek fare: dokunmatikte dokunulan kartta ışık takılı kalmasın */
+  @media (hover: hover) and (pointer: fine) {
+    .glow-card:hover {
+      --glow-a: 1;
+    }
   }
 
   .glow-card[open] {
@@ -197,7 +212,13 @@ body::before {
     left: 0;
     cursor: grab;
     touch-action: none;
-    will-change: transform;
+  }
+
+  /* Telefonda logonun üstüne denk gelen dikey kaydırma sayfayı kaydırsın, logoyu tutmasın */
+  @media (pointer: coarse) {
+    .tech-pool.is-live .pool-item {
+      touch-action: pan-y;
+    }
   }
 
   .tech-pool.is-live .pool-item.is-dragging {
@@ -291,14 +312,37 @@ body::before {
 @media (prefers-reduced-motion: no-preference) {
   [data-section] {
     transition:
-      padding-block 0.45s cubic-bezier(0.2, 0.7, 0.1, 1),
-      row-gap 0.45s cubic-bezier(0.2, 0.7, 0.1, 1);
+      padding-block 0.3s var(--ease-ui),
+      row-gap 0.3s var(--ease-ui);
   }
 
   .section-body {
     transition:
-      grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.1, 1),
-      opacity 0.3s ease;
+      grid-template-rows 0.3s var(--ease-ui),
+      opacity 0.2s ease;
+  }
+
+  /* Kapanış açılıştan hızlı */
+  [data-section].is-collapsed {
+    transition-duration: 0.22s;
+  }
+
+  [data-section].is-collapsed .section-body {
+    transition-duration: 0.22s, 0.15s;
+  }
+}
+
+/* Telefon/tablet bölüm menüsü (Header.astro): panel açılırken hafifçe aşağı süzülür, kapanış anında */
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > .menu-panel {
+    animation: menu-in 0.2s var(--ease-ui);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
   }
 }
 
@@ -420,12 +464,18 @@ body::before {
       block-size: 0;
       overflow-y: clip;
       transition:
-        block-size 0.35s cubic-bezier(0.2, 0.7, 0.1, 1),
-        content-visibility 0.35s allow-discrete;
+        block-size 0.18s var(--ease-ui),
+        content-visibility 0.18s allow-discrete;
     }
 
     details[data-expandable][open]::details-content {
       block-size: auto;
+      transition-duration: 0.25s;
+    }
+
+    /* "Tümünü aç / kapat": onlarca kart aynı anda uzayıp sayfayı kaydırmasın, anında açılsın */
+    [data-instant] details[data-expandable]::details-content {
+      transition: none;
     }
   }
 }
@@ -447,17 +497,18 @@ body::before {
     scroll-behavior: smooth;
   }
 
+  /* Açılış: isim, ardından satırlar; hepsi ~1.1 saniyede yerinde */
   .hero-line > span {
-    animation: slide-up 1.1s cubic-bezier(0.19, 1, 0.22, 1) both;
+    animation: slide-up 0.8s cubic-bezier(0.19, 1, 0.22, 1) both;
     animation-delay: var(--d, 0ms);
   }
 
   .reveal {
-    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
-    animation-delay: calc(var(--i, 0) * 90ms + 200ms);
+    animation: rise 0.6s var(--ease-ui) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 150ms);
   }
 
-  /* Portre ile 3D masa arasındaki geçiş */
+  /* Portre ile 3D masa arasındaki geçiş (açılışta portre masadaki çerçeveye çekilir) */
   .hero-portrait {
     transition:
       opacity 0.45s ease,
@@ -465,13 +516,21 @@ body::before {
       scale 0.9s cubic-bezier(0.19, 1, 0.22, 1);
   }
 
-  /* Hero portresi (3D sahne yüklenene kadar görünen yedek) alttan yukarı açılır */
-  .portrait-unveil {
-    animation: unveil 1.4s cubic-bezier(0.19, 1, 0.22, 1) 0.3s both;
+  /* Portre modu: 3D çerçeve kameraya varınca net portre hızlıca öne gelir; dönüş daha da hızlı */
+  [data-hero-stage].is-portrait .hero-portrait {
+    transition:
+      opacity 0.2s ease,
+      translate 0.3s var(--ease-ui),
+      scale 0.3s var(--ease-ui);
   }
 
-  .portrait-unveil img {
-    animation: settle 2s cubic-bezier(0.19, 1, 0.22, 1) 0.3s both;
+  [data-hero-stage].has-opened:not(.is-portrait) .hero-portrait {
+    transition-duration: 0.15s, 0.25s, 0.25s;
+  }
+
+  /* Hero portresi (3D sahne yüklenene kadar görünen yedek) alttan yukarı açılır */
+  .portrait-unveil {
+    animation: unveil 0.8s var(--ease-ui) 0.2s both;
   }
 
   @supports (animation-timeline: view()) {
@@ -481,6 +540,13 @@ body::before {
       /* Uzun deneyim kartları da en geç 160px kaydırmada tam görünür olsun */
       animation-range: entry 0% entry min(60%, 160px);
     }
+  }
+}
+
+/* Hareketi azalt: portre yer değiştirmez ama yine de yumuşakça belirip kaybolur */
+@media (prefers-reduced-motion: reduce) {
+  .hero-portrait {
+    transition: opacity 0.2s ease;
   }
 }
 
@@ -503,12 +569,6 @@ body::before {
   }
   to {
     clip-path: inset(0);
-  }
-}
-
-@keyframes settle {
-  from {
-    transform: scale(1.18);
   }
 }
 

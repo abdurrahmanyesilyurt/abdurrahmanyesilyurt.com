@@ -17,7 +17,7 @@ const bodyId = `${id}-body`;
   id={id}
   data-section
   class:list={[
-    'group/section grid scroll-mt-20 gap-x-10 gap-y-8 border-t border-rule py-16 sm:py-20 lg:grid-cols-12 print:grid-cols-12 print:gap-x-6 print:py-3',
+    'group/section grid gap-x-10 gap-y-8 border-t border-rule py-16 sm:py-20 lg:grid-cols-12 print:grid-cols-12 print:gap-x-6 print:py-3',
     keepTogether && 'print-break-avoid',
   ]}
 >
@@ -40,7 +40,7 @@ const bodyId = `${id}-body`;
             stroke-width="1.6"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="size-6 shrink-0 text-ink-3 transition-transform duration-300 group-hover/toggle:text-accent group-aria-[expanded=false]/toggle:-rotate-90 print:hidden"
+            class="size-6 shrink-0 text-ink-3 transition-[rotate,color] duration-300 ease-(--ease-ui) group-hover/toggle:text-accent group-aria-[expanded=false]/toggle:-rotate-90 print:hidden"
           >
             <path d="m6 9 6 6 6-6"></path>
           </svg>

@@ -59,8 +59,11 @@ const sceneLinks: { action: SceneAction; label: string; href?: string }[] = [
   { action: 'contact', label: s.sections.contact.label, href: `#${s.sections.contact.id}` },
 ];
 
-// Noktaların nabzı aynı anda atmasın (sınıf adları Tailwind görsün diye açık yazılı)
-const PING_DELAYS = ['', '[animation-delay:350ms]', '[animation-delay:700ms]', '[animation-delay:1050ms]', '[animation-delay:1400ms]'];
+// Noktaların nabzı aynı anda atmasın (sınıf adları Tailwind görsün diye açık yazılı). Nabız noktalar
+// ilk belirdiğinde başlar ve üç kez atar; tıklanabilir olduklarını göstermesi yeter.
+const PING =
+  'absolute inset-0 animate-ping rounded-full bg-accent/60 motion-reduce:hidden [animation-duration:1.6s] [animation-iteration-count:3] [animation-fill-mode:forwards] [animation-play-state:paused] [.is-intro-done_&]:[animation-play-state:running]';
+const PING_DELAYS =['', '[animation-delay:350ms]', '[animation-delay:700ms]', '[animation-delay:1050ms]', '[animation-delay:1400ms]'];
 
 const sceneData: SceneData = {
   portrait: scenePortrait,
@@ -81,7 +84,7 @@ const sceneData: SceneData = {
     <div class="lg:col-span-6">
       {
         cv.openToWork && (
-          <p class="reveal inline-flex items-center gap-2.5 rounded-full border border-rule bg-paper/60 py-1.5 pr-3.5 pl-3 font-mono text-[11px] tracking-[0.14em] text-ink-2 uppercase backdrop-blur [--i:0] print:hidden">
+          <p class="reveal inline-flex items-center gap-2.5 rounded-full border border-rule bg-paper/60 py-1.5 pr-3.5 pl-3 font-mono text-[12px] print:text-[11px] tracking-[0.14em] text-ink-2 uppercase backdrop-blur [--i:0] print:hidden">
             <span class="relative flex size-2" aria-hidden="true">
               <span class="absolute inline-flex size-full animate-ping rounded-full bg-pop opacity-60 motion-reduce:hidden" />
               <span class="relative inline-flex size-2 rounded-full bg-pop" />
@@ -114,7 +117,7 @@ const sceneData: SceneData = {
       <div class="reveal mt-8 flex flex-wrap items-center gap-3 [--i:4] print:hidden">
         <a
           href={`#${s.sections.contact.id}`}
-          class="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-medium text-paper shadow-[0_0_36px_-6px_var(--accent)] transition hover:shadow-[0_0_48px_-4px_var(--accent)]"
+          class="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-medium text-paper shadow-[0_0_36px_-6px_var(--accent)] transition duration-150 ease-(--ease-ui) hover:shadow-[0_0_48px_-4px_var(--accent)] active:scale-[0.97]"
         >
           {s.contactCta}
           <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
@@ -125,7 +128,7 @@ const sceneData: SceneData = {
               href={cv.links.github}
               target="_blank"
               rel="noopener"
-              class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper/60 px-5 py-3 text-sm backdrop-blur transition-colors hover:border-ink"
+              class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper/60 px-5 py-3 text-sm backdrop-blur transition-[border-color,scale] duration-150 ease-(--ease-ui) hover:border-ink active:scale-[0.97]"
             >
               GitHub <span aria-hidden="true">↗</span>
             </a>
@@ -137,7 +140,7 @@ const sceneData: SceneData = {
               href={cv.links.linkedin}
               target="_blank"
               rel="noopener"
-              class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper/60 px-5 py-3 text-sm backdrop-blur transition-colors hover:border-ink"
+              class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper/60 px-5 py-3 text-sm backdrop-blur transition-[border-color,scale] duration-150 ease-(--ease-ui) hover:border-ink active:scale-[0.97]"
             >
               LinkedIn <span aria-hidden="true">↗</span>
             </a>
@@ -156,7 +159,7 @@ const sceneData: SceneData = {
       <div data-hero-scene data-scene={JSON.stringify(sceneData)} class="relative aspect-[5/4] w-full lg:aspect-square">
         {
           photo && (
-            <figure class="absolute inset-0 z-10 grid place-items-center">
+            <figure class="pointer-events-none absolute inset-0 z-10 grid place-items-center">
               <div class="hero-portrait relative aspect-[4/5] h-[86%]">
                 <span
                   aria-hidden="true"
@@ -193,7 +196,7 @@ const sceneData: SceneData = {
           type="button"
           data-scene-back
           hidden
-          class="absolute top-3 left-3 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-rule bg-paper/80 px-4 py-2 text-sm backdrop-blur transition-colors hover:border-accent"
+          class="absolute top-3 left-3 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-rule bg-paper/80 px-4 py-2 text-sm backdrop-blur transition-[border-color,scale] duration-150 ease-(--ease-ui) hover:border-accent active:scale-[0.97]"
         >
           <span aria-hidden="true">←</span>
           {s.scene.back}
@@ -207,20 +210,22 @@ const sceneData: SceneData = {
           sceneLinks.map((link, i) => {
             const spot = [
               'group/spot absolute top-0 left-0 z-20 -translate-x-3.5 -translate-y-1/2 inline-flex cursor-pointer items-center gap-2 outline-none',
-              'invisible opacity-0 transition-opacity duration-500',
-              '[.is-ready_&]:visible [.is-ready_&]:opacity-100 [.is-ready_&]:delay-[1800ms]',
-              '[.is-ready.is-portrait_&]:invisible [.is-ready.is-portrait_&]:opacity-0 [.is-ready.is-portrait_&]:delay-0',
+              // Görünmez, biraz daha geniş dokunma alanı (görünüş aynı)
+              "before:absolute before:-inset-2 before:content-['']",
+              'invisible opacity-0 transition-opacity duration-300',
+              '[.is-intro-done_&]:visible [.is-intro-done_&]:opacity-100',
+              '[.is-intro-done.is-portrait_&]:invisible [.is-intro-done.is-portrait_&]:opacity-0',
             ].join(' ');
             const dot = (
               <>
                 <span class="relative grid size-7 shrink-0 place-items-center rounded-full border border-paper/70 bg-accent shadow-[0_0_22px_var(--accent)] transition-transform group-hover/spot:scale-115 group-focus-visible/spot:scale-115 group-focus-visible/spot:ring-2 group-focus-visible/spot:ring-ink">
                   <span
                     aria-hidden="true"
-                    class:list={['absolute inset-0 animate-ping rounded-full bg-accent/60 motion-reduce:hidden', PING_DELAYS[i % PING_DELAYS.length]]}
+                    class:list={[PING, PING_DELAYS[i % PING_DELAYS.length]]}
                   />
                   <span aria-hidden="true" class="relative size-2 rounded-full bg-paper" />
                 </span>
-                <span class="rounded-full bg-ink/90 px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] whitespace-nowrap text-paper uppercase opacity-0 shadow-lg transition-opacity group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100 [@media(hover:none)]:opacity-100">
+                <span class="rounded-full bg-ink/90 px-2.5 py-1 font-mono text-[12px] print:text-[10px] tracking-[0.12em] whitespace-nowrap text-paper uppercase opacity-0 shadow-lg transition-opacity group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100 [@media(hover:none)]:opacity-100">
                   {link.label}
                 </span>
               </>
@@ -241,14 +246,14 @@ const sceneData: SceneData = {
   </div>
 
   <div class="mt-16 grid gap-x-10 gap-y-10 border-t border-rule pt-10 lg:mt-20 lg:grid-cols-12 print:mt-3 print:block print:border-0 print:pt-0">
-    <p class="reveal text-lg leading-relaxed text-pretty text-ink-2 [--i:5] lg:col-span-7 lg:text-xl lg:leading-relaxed print:text-base print:text-ink">
+    <p class="reveal max-w-[68ch] text-lg leading-relaxed text-pretty text-ink-2 [--i:5] print:max-w-none lg:col-span-7 lg:text-xl lg:leading-relaxed print:text-base print:text-ink">
       {t(cv.summary, lang)}
     </p>
     <dl class="reveal grid content-start grid-cols-2 gap-x-8 gap-y-6 [--i:6] lg:col-span-5 print:mt-4 print:grid-cols-4 print:gap-x-5 print:gap-y-2 print:border-t print:border-rule print:pt-3">
       {
         facts.map((fact) => (
           <div>
-            <dt class="font-mono text-[10px] tracking-[0.16em] text-accent uppercase print:text-ink-2">{fact.label}</dt>
+            <dt class="font-mono text-[12px] print:text-[10px] tracking-[0.16em] text-accent uppercase print:text-ink-2">{fact.label}</dt>
             <dd class="mt-1 text-[15px] leading-snug print:text-sm">{fact.value}</dd>
           </div>
         ))
@@ -272,22 +277,26 @@ const sceneData: SceneData = {
       if (!canvas || !stage.dataset.scene) return;
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const { createHeroScene } = await import('../scripts/hero-scene');
+      // Yedek portre açılış animasyonunu bitirmeden masaya çekilmesin (tek öğede iki giriş olmasın)
+      const unveil = stage.querySelector('.portrait-unveil');
+      if (unveil) await Promise.allSettled(unveil.getAnimations().map((animation) => animation.finished));
 
       const portrait = stage.querySelector<HTMLElement>('.hero-portrait');
       const back = stage.querySelector<HTMLButtonElement>('[data-scene-back]');
       let scene: HeroScene | null = null;
-      let timer = 0;
+      let portraitOn = false;
 
-      // Portre: önce 3D çerçeve masadan kalkıp kameraya uçar; tam önüne gelince yerini aynı
-      // boyuttan büyüyen net (HTML) portreye bırakır. Dönüşte tersi olur.
+      // Portre: önce 3D çerçeve masadan kalkıp kameraya uçar; tam önüne vardığında (sahne haber
+      // verir) yerini aynı boyuttan büyüyen net (HTML) portreye bırakır. Dönüşte tersi olur.
       const openPortrait = () => {
-        if (wrapper.classList.contains('is-portrait')) return;
+        if (portraitOn) return;
+        portraitOn = true;
         portrait?.style.setProperty('--fdx', '0px');
         portrait?.style.setProperty('--fdy', '0px');
         portrait?.style.setProperty('--fds', '0.58');
         portrait?.getBoundingClientRect();
+        wrapper.classList.add('has-opened');
         scene?.focusPortrait(true);
-        timer = window.setTimeout(() => wrapper.classList.add('is-portrait'), reducedMotion ? 0 : 650);
         if (back) {
           back.hidden = false;
           back.focus({ preventScroll: true });
@@ -295,10 +304,16 @@ const sceneData: SceneData = {
       };
 
       const closePortrait = () => {
-        window.clearTimeout(timer);
+        if (!portraitOn) return;
+        portraitOn = false;
         wrapper.classList.remove('is-portrait');
         scene?.focusPortrait(false);
-        if (back) back.hidden = true;
+        if (back) {
+          // Klavye odağı gizlenen düğmeyle birlikte kaybolmasın: portre noktasına döner
+          const hadFocus = back.contains(document.activeElement);
+          back.hidden = true;
+          if (hadFocus) stage.querySelector<HTMLElement>('[data-hotspot="portrait"]')?.focus({ preventScroll: true });
+        }
       };
 
       const run = (action: SceneAction) => {
@@ -312,10 +327,15 @@ const sceneData: SceneData = {
         data: JSON.parse(stage.dataset.scene),
         reducedMotion,
         onAction: run,
+        onPortraitShown: () => {
+          if (portraitOn) wrapper.classList.add('is-portrait');
+        },
       });
       if (!scene) return;
       const ready = scene;
       requestAnimationFrame(() => wrapper.classList.add('is-ready'));
+      // Noktalar yalnızca ilk açılışta kapağın açılmasını bekler; portreden dönüşte hemen gelir
+      window.setTimeout(() => wrapper.classList.add('is-intro-done'), reducedMotion ? 0 : 1800);
 
       // Nesnelerin üstündeki noktalar: üzerine gelince nesne kalkar; portre noktası çerçeve gibi çalışır
       for (const spot of stage.querySelectorAll<HTMLElement>('[data-hotspot]')) {

@@ -11,7 +11,7 @@ const { class: className } = Astro.props;
 <span
   aria-hidden="true"
   class:list={[
-    'grid size-8 shrink-0 place-items-center rounded-full border border-rule text-lg leading-none text-ink-2 transition group-open:rotate-45 group-hover/summary:border-ink group-hover/summary:text-ink print:hidden',
+    'grid size-8 shrink-0 place-items-center rounded-full border border-rule text-lg leading-none text-ink-2 transition-[rotate,color,border-color] duration-250 ease-(--ease-ui) group-open:rotate-45 group-hover/summary:border-ink group-hover/summary:text-ink print:hidden',
     className,
   ]}
 >

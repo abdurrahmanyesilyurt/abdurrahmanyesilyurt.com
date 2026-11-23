@@ -8,6 +8,20 @@
     if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
   } catch {}
 
+  // Tema düğmesi basılıysa açık tema; tarayıcı çubuğunun rengi de temaya uyar
+  const syncTheme = () => {
+    const light = root.dataset.theme === 'light';
+    for (const button of document.querySelectorAll('[data-theme-toggle]')) button.setAttribute('aria-pressed', String(light));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#ffffff' : '#07080d');
+  };
+  syncTheme();
+  document.addEventListener('DOMContentLoaded', syncTheme);
+
+  // Telefon/tablet bölüm menüsü
+  const closeMenus = (except) => {
+    for (const menu of document.querySelectorAll('details[data-menu][open]')) if (menu !== except) menu.open = false;
+  };
+
   const expandables = (scope) => [...scope.querySelectorAll('details[data-expandable]')];
 
   // "Tümünü aç / kapat" düğmesinin yazısını kartların durumuna göre güncelle
@@ -31,7 +45,7 @@
     button.setAttribute('aria-expanded', String(open));
     body.inert = !open;
     window.clearTimeout(Number(section.dataset.timer));
-    section.dataset.timer = String(window.setTimeout(() => section.classList.remove('is-animating'), 500));
+    section.dataset.timer = String(window.setTimeout(() => section.classList.remove('is-animating'), 350));
   };
 
   // Kapalı bir bölüme (ya da içindeki bir yere) giden link bölümü açar
@@ -49,6 +63,10 @@
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
 
+    // Menü dışına ya da menüdeki bir linke tıklanınca menü kapanır
+    const menu = target.closest('details[data-menu]');
+    closeMenus(menu && !target.closest('a') ? menu : null);
+
     const sectionToggle = target.closest('[data-section-toggle]');
     const hashLink = target.closest('a[href^="#"]');
     if (sectionToggle) {
@@ -64,15 +82,20 @@
       const current = root.dataset.theme ?? 'dark';
       const next = current === 'dark' ? 'light' : 'dark';
       root.dataset.theme = next;
+      syncTheme();
       try {
         localStorage.setItem('theme', next);
       } catch {}
     } else if (target.closest('[data-print]')) {
       window.print();
     } else if (expandAll) {
-      const items = expandables(expandAll.closest('section') ?? document);
+      // Toplu açma/kapama animasyonsuz: kartlar tek tek uzayıp sayfayı kaydırmasın
+      const scope = expandAll.closest('section') ?? document.documentElement;
+      const items = expandables(scope);
       const open = items.some((item) => !item.open);
+      scope.dataset.instant = '';
       for (const item of items) item.open = open;
+      requestAnimationFrame(() => requestAnimationFrame(() => delete scope.dataset.instant));
     }
   });
 
@@ -86,6 +109,15 @@
   );
 
   window.addEventListener('hashchange', () => openSectionFor(location.hash));
+
+  // Esc açık menüyü kapatır, odak menü düğmesine döner
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const menu = document.querySelector('details[data-menu][open]');
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector('summary')?.focus();
+  });
 
   // Baskıda kapalı kartlar ve bölümler de açık çıksın, sonra eski hâline dönsün
   window.addEventListener('beforeprint', () => {

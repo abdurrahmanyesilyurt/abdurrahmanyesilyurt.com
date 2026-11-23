@@ -15,20 +15,26 @@ interface Props {
 const { lang, nav, homeHref = '#top', langHrefs = {} } = Astro.props;
 const s = ui[lang];
 const codes = Object.keys(languages) as Lang[];
+
+// Başlıktaki yuvarlak simge düğmeleri: parmakla rahat basılsın diye 44 px
+const iconButton =
+  'grid size-11 cursor-pointer place-items-center rounded-full text-ink-2 transition-[color,background-color,scale] duration-150 ease-(--ease-ui) hover:bg-ink/5 hover:text-ink active:scale-[0.92]';
 ---
 
 <header class="sticky top-0 z-40 border-b border-rule bg-paper/85 backdrop-blur-md print:hidden">
-  <div class="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
-    <a href={homeHref} class="font-serif text-xl leading-none tracking-tight whitespace-nowrap">
+  <div class="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-3 px-5 sm:gap-6 sm:px-8 lg:px-12">
+    {/* Çok dar ekranda (320 px) isim kısalır; py-1 "ş" ve "y" kuyruklarını kesilmekten korur */}
+    <a href={homeHref} class="min-w-0 truncate py-1 font-serif text-xl leading-none tracking-tight">
+
       {cv.name}<span class="text-accent">.</span>
     </a>
 
-    <nav aria-label={s.navLabel} class="hidden md:block">
-      <ul class="flex items-center gap-7 font-mono text-[11px] tracking-[0.14em] text-ink-2 uppercase">
+    <nav aria-label={s.navLabel} class="hidden lg:block">
+      <ul class="flex items-center gap-5 font-mono text-[12px] tracking-[0.14em] text-ink-2 uppercase xl:gap-7">
         {
           nav.map((item) => (
             <li>
-              <a href={item.href} class="transition-colors hover:text-ink">
+              <a href={item.href} class="inline-flex h-11 items-center transition-colors hover:text-ink">
                 {item.label}
               </a>
             </li>
@@ -38,11 +44,11 @@ const codes = Object.keys(languages) as Lang[];
     </nav>
 
     <div class="flex items-center gap-0.5">
-      <div class="mr-1 flex items-center font-mono text-[11px] tracking-[0.14em] uppercase">
+      <div class="mr-0.5 flex items-center font-mono text-[12px] tracking-[0.14em] uppercase">
         {
           codes.map((code) =>
             code === lang ? (
-              <span class="px-1.5 py-1 text-ink" aria-current="page">
+              <span class="px-1.5 text-ink max-sm:hidden" aria-current="page">
                 {code}
               </span>
             ) : (
@@ -51,7 +57,7 @@ const codes = Object.keys(languages) as Lang[];
                 hreflang={code}
                 lang={code}
                 title={languages[code]}
-                class="px-1.5 py-1 text-ink-3 transition-colors hover:text-ink"
+                class="inline-grid min-h-11 min-w-11 place-items-center px-1.5 text-ink-3 transition-colors hover:text-ink"
               >
                 {code}
               </a>
@@ -59,25 +65,14 @@ const codes = Object.keys(languages) as Lang[];
           )
         }
       </div>
-      <button
-        type="button"
-        data-theme-toggle
-        aria-label={s.themeToggle}
-        title={s.themeToggle}
-        class="grid size-9 cursor-pointer place-items-center rounded-full text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
-      >
+      <button type="button" data-theme-toggle aria-pressed="false" aria-label={s.themeToggle} title={s.themeToggle} class={iconButton}>
         <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <circle cx="12" cy="12" r="8.25"></circle>
           <path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor" stroke="none"></path>
         </svg>
       </button>
-      <button
-        type="button"
-        data-print
-        aria-label={s.savePdf}
-        title={s.savePdf}
-        class="grid size-9 cursor-pointer place-items-center rounded-full text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
-      >
+      {/* Telefonda yer yok: PDF düğmesi menünün içine geçer */}
+      <button type="button" data-print aria-label={s.savePdf} title={s.savePdf} class:list={[iconButton, 'max-sm:hidden']}>
         <svg
           viewBox="0 0 24 24"
           class="size-[18px]"
@@ -91,8 +86,59 @@ const codes = Object.keys(languages) as Lang[];
           <path d="M12 4v11m0 0-4.25-4.25M12 15l4.25-4.25M5 19.5h14"></path>
         </svg>
       </button>
+
+      {/*
+        Telefon ve tablette bölüm menüsü (geniş ekranda üstteki liste görünür). Açılır panel başlığın
+        altına tam genişlikte iner; linke basınca, dışarı tıklayınca ya da Esc ile kapanır (public/site.js).
+      */}
+      <details data-menu class="group/menu lg:hidden">
+        <summary aria-label={s.menu} title={s.menu} class:list={[iconButton, 'list-none [&::-webkit-details-marker]:hidden']}>
+          <svg
+            viewBox="0 0 24 24"
+            class="size-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4.5 9h15M4.5 15h15" class="group-open/menu:hidden"></path>
+            <path d="m6.5 6.5 11 11m0-11-11 11" class="hidden group-open/menu:block"></path>
+          </svg>
+        </summary>
+        <nav aria-label={s.navLabel} class="menu-panel absolute inset-x-0 top-full border-b border-rule bg-paper shadow-lg">
+          <ul class="mx-auto max-w-[1180px] px-5 py-1 font-mono text-[13px] tracking-[0.14em] text-ink-2 uppercase sm:px-8">
+            {
+              nav.map((item) => (
+                <li class="border-t border-rule first:border-0">
+                  <a href={item.href} class="flex min-h-12 items-center transition-colors hover:text-ink">
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li class="border-t border-rule sm:hidden">
+              <button type="button" data-print class="flex min-h-12 w-full cursor-pointer items-center gap-3 text-left uppercase transition-colors hover:text-ink">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-[18px]"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 4v11m0 0-4.25-4.25M12 15l4.25-4.25M5 19.5h14"></path>
+                </svg>
+                {s.savePdf}
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </details>
     </div>
   </div>
 </header>
 
-<!-- Tema ve PDF düğmelerinin tıklamaları public/site.js içinde dinleniyor -->
+<!-- Tema, PDF ve menü düğmelerinin tıklamaları public/site.js içinde dinleniyor -->

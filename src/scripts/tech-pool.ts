@@ -45,6 +45,8 @@ export function startPool(container: HTMLElement) {
   };
 
   container.addEventListener('pointerdown', (event) => {
+    // İkinci parmak ilk sürüklemeyi ezmesin (yoksa ilk logo havada asılı kalır)
+    if (drag) return;
     const point = local(event);
     const hit = items.find(({ el }) => el === event.target || el.contains(event.target as Node));
     if (hit) {

@@ -59,6 +59,8 @@ interface Options {
   reducedMotion: boolean;
   /** Sahnedeki bir nesne tıklandı */
   onAction: (action: SceneAction) => void;
+  /** Portre odağında çerçeve kameranın tam önüne vardı: net HTML portre artık devralabilir */
+  onPortraitShown?: () => void;
 }
 
 export interface HeroScene {
@@ -244,7 +246,7 @@ function glowTexture(inner: string): CanvasTexture {
 
 // ---- Sahne ---------------------------------------------------------------------------------------
 
-export function createHeroScene({ canvas, container, data, reducedMotion, onAction }: Options): HeroScene | null {
+export function createHeroScene({ canvas, container, data, reducedMotion, onAction, onPortraitShown }: Options): HeroScene | null {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -418,6 +420,9 @@ export function createHeroScene({ canvas, container, data, reducedMotion, onActi
   let forced: SceneAction | null = null;
   let focusTarget = 0;
   let focus = 0;
+  let portraitShown = false;
+  // Portre gösterilirken arkadaki (soluk, bulanık) sahne çizilmez; geri dönünce döngü yeniden başlar
+  let parked = false;
 
   const tip = container.querySelector<HTMLElement>('[data-scene-tip]');
   const raycaster = new Raycaster();
@@ -526,7 +531,8 @@ export function createHeroScene({ canvas, container, data, reducedMotion, onActi
     const distance = camera.aspect < 0.95 ? 10.6 / Math.max(camera.aspect, 0.6) : 10.2;
     basePos.set(0, 3.6, distance);
     camera.updateProjectionMatrix();
-    if (reducedMotion) render();
+    // Döngü dönmüyorsa boyut değişince temizlenen tuval yeniden çizilir
+    if (reducedMotion || parked) render();
   };
 
   const onPointer = (event: PointerEvent) => {
@@ -544,20 +550,33 @@ export function createHeroScene({ canvas, container, data, reducedMotion, onActi
   let frameId = 0;
   let running = false;
 
-  function update(t: number) {
+  function update(t: number, dt: number) {
+    // Yumuşatma geçen süreye göre: 60 Hz'de de 120 Hz'de de aynı hızda. Hareketi azalt açıkken
+    // imleç ve kaydırma sahneyi döndürmez.
+    const follow = (rate: number) => (reducedMotion ? 0 : 1 - Math.exp(-rate * dt));
+
     const intro = reducedMotion ? 1 : easeOutExpo(clamp01(t / 1.6));
     world.scale.setScalar(MathUtils.lerp(0.82, 1, intro));
     world.position.y = MathUtils.lerp(-0.8, 0, intro);
     lid.rotation.x = reducedMotion ? OPEN : MathUtils.lerp(CLOSED, OPEN, easeInOutCubic(clamp01((t - 0.5) / 1.3)));
     code.draw(reducedMotion ? 1 : clamp01((t - 1.7) / 6), reducedMotion || Math.floor(t * 2) % 2 === 0);
 
-    // Portre odağı: bu sırada imleç ve kaydırma sahneyi döndürmez
-    focus = reducedMotion ? focusTarget : focus + (focusTarget - focus) * 0.08;
-    const f = easeInOutCubic(clamp01(focus));
+    // Portre odağı: sabit süreli uçuş (gidiş 0.5 s, dönüş 0.4 s), yarıda tersine çevrilebilir.
+    // Bu sırada imleç ve kaydırma sahneyi döndürmez.
+    if (reducedMotion) focus = focusTarget;
+    else if (focusTarget > focus) focus = Math.min(focusTarget, focus + dt / 0.5);
+    else focus = Math.max(focusTarget, focus - dt / 0.4);
+    const f = easeInOutCubic(focus);
+    if (focusTarget === 1 && focus === 1 && !portraitShown) {
+      portraitShown = true;
+      onPortraitShown?.();
+    } else if (focusTarget === 0) {
+      portraitShown = false;
+    }
 
-    smooth.x += (pointer.x - smooth.x) * 0.05;
-    smooth.y += (pointer.y - smooth.y) * 0.05;
-    smooth.scroll += (scroll - smooth.scroll) * 0.08;
+    smooth.x += (pointer.x - smooth.x) * follow(3);
+    smooth.y += (pointer.y - smooth.y) * follow(3);
+    smooth.scroll += (scroll - smooth.scroll) * follow(5);
     const sway = reducedMotion ? 0 : Math.sin(t * 0.35) * 0.08;
     world.rotation.y = -0.32 + (smooth.x * 0.28 + sway + smooth.scroll * 0.7) * (1 - f);
     world.rotation.x = (smooth.y * 0.06 + smooth.scroll * 0.18) * (1 - f);
@@ -567,7 +586,7 @@ export function createHeroScene({ canvas, container, data, reducedMotion, onActi
     // Üzerine gelinen nesne hafifçe kalkar
     for (const action of ACTIONS) {
       const target = !focusTarget && (hovered === action || forced === action) ? 1 : 0;
-      lift[action] = reducedMotion ? target : lift[action] + (target - lift[action]) * 0.15;
+      lift[action] = reducedMotion ? target : lift[action] + (target - lift[action]) * follow(10);
     }
     laptop.position.y = lift.projects * 0.1;
     mug.position.y = lift.contact * 0.14;
@@ -600,22 +619,28 @@ export function createHeroScene({ canvas, container, data, reducedMotion, onActi
     glow.material.opacity = 0.75 + Math.sin(t * 1.3) * (reducedMotion ? 0 : 0.15);
   }
 
-  function render() {
-    update(reducedMotion ? 10 : elapsed);
+  function render(dt = 0) {
+    update(reducedMotion ? 10 : elapsed, dt);
     placeHotspots();
     renderer.render(scene, camera);
   }
 
   function loop(now: number) {
     // Sekme arka plandan dönünce sahne zıplamasın: adım en fazla 50 ms
-    elapsed += Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min((now - last) / 1000, 0.05);
+    elapsed += dt;
     last = now;
-    render();
+    render(dt);
+    if (portraitShown) {
+      parked = true;
+      stop();
+      return;
+    }
     frameId = requestAnimationFrame(loop);
   }
 
   function start() {
-    if (running || reducedMotion) return;
+    if (running || reducedMotion || parked) return;
     running = true;
     last = performance.now();
     frameId = requestAnimationFrame(loop);
@@ -652,6 +677,10 @@ export function createHeroScene({ canvas, container, data, reducedMotion, onActi
       hovered = null;
       canvas.style.cursor = '';
       showTip(null);
+      if (!on && parked) {
+        parked = false;
+        if (visible && !document.hidden) start();
+      }
       requestRender();
     },
     highlight(action) {

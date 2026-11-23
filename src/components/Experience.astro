@@ -64,7 +64,7 @@ const contentCell = 'col-start-1 sm:col-start-2 print:col-start-2';
               )}
             </span>
             {job.detail && (
-              <span class:list={[contentCell, 'mt-1.5 font-mono text-[11px] tracking-[0.04em] text-ink-2']}>
+              <span class:list={[contentCell, 'mt-1.5 font-mono text-[12px] print:text-[11px] tracking-[0.04em] text-ink-2']}>
                 {t(job.detail, lang)}
               </span>
             )}
@@ -86,7 +86,7 @@ const contentCell = 'col-start-1 sm:col-start-2 print:col-start-2';
                   <ToggleIcon class="col-start-2 row-start-1 mt-1 sm:col-start-3" />
                 </summary>
                 <div class="grid gap-x-8 sm:grid-cols-[10.5rem_1fr] print:grid-cols-[9rem_1fr]">
-                  <ul class="space-y-2 pb-8 leading-relaxed text-ink-2 sm:col-start-2 print:col-start-2 print:space-y-0.5 print:pb-2 print:leading-snug">
+                  <ul class="max-w-[68ch] space-y-2 pb-8 leading-relaxed text-ink-2 sm:col-start-2 print:col-start-2 print:max-w-none print:space-y-0.5 print:pb-2 print:leading-snug">
                     {highlights.map((item) => (
                       <li class="relative pl-5 before:absolute before:top-[0.8em] before:left-0 before:h-px before:w-2.5 before:bg-ink-3 print:break-inside-avoid">
                         {item}

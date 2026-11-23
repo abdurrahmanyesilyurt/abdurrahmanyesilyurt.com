@@ -13,6 +13,8 @@ interface UI {
   sections: Record<SectionKey, { id: string; label: string }>;
   skipToContent: string;
   navLabel: string;
+  /** Telefon ve tablette bölüm menüsünü açan düğme */
+  menu: string;
   openToWork: string;
   /** 3D sahne: portre noktasının etiketi ve portreden masaya dönüş düğmesi */
   scene: { portrait: string; back: string };
@@ -25,6 +27,7 @@ interface UI {
   facts: { focus: string; location: string; languages: string; military: string };
   contactCta: string;
   savePdf: string;
+  /** Tema düğmesi: basılıysa (aria-pressed) açık tema */
   themeToggle: string;
   education: string;
   certifications: string;
@@ -71,6 +74,7 @@ export const ui: Record<Lang, UI> = {
     },
     skipToContent: 'İçeriğe geç',
     navLabel: 'Bölümler',
+    menu: 'Menü',
     openToWork: 'Yeni fırsatlara açığım',
     scene: { portrait: 'Portre', back: 'Bilgisayara dön' },
     poolHint: 'Logoları tut, sürükle, fırlat',
@@ -81,7 +85,7 @@ export const ui: Record<Lang, UI> = {
     facts: { focus: 'Odak', location: 'Konum', languages: 'Diller', military: 'Askerlik' },
     contactCta: 'İletişime geç',
     savePdf: 'PDF olarak kaydet',
-    themeToggle: 'Açık / koyu tema',
+    themeToggle: 'Açık tema',
     education: 'Eğitim',
     certifications: 'Sertifikalar',
     languages: 'Diller',
@@ -124,6 +128,7 @@ export const ui: Record<Lang, UI> = {
     },
     skipToContent: 'Skip to content',
     navLabel: 'Sections',
+    menu: 'Menu',
     openToWork: 'Open to new opportunities',
     scene: { portrait: 'Portrait', back: 'Back to the desk' },
     poolHint: 'Grab, drag and throw the logos',
@@ -134,7 +139,7 @@ export const ui: Record<Lang, UI> = {
     facts: { focus: 'Focus', location: 'Location', languages: 'Languages', military: 'Military service' },
     contactCta: 'Get in touch',
     savePdf: 'Save as PDF',
-    themeToggle: 'Light / dark theme',
+    themeToggle: 'Light theme',
     education: 'Education',
     certifications: 'Certifications',
     languages: 'Languages',
