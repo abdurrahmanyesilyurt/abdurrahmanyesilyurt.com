@@ -160,7 +160,7 @@ export const cv: CV = {
           'ASP.NET Core 8 ve Anthropic SDK ile platform içi yapay zekâ ajanı (Eco AI) geliştirdim: tüm API’yi kapsayan genel araçlarla araç kullanımı (tool use), paralel okuma, her yazma işleminde kullanıcı onayı, hızlı modelden gelişmiş modele yönlendirme, prompt önbelleğine uygun tasarım, 429/529 hatalarında anahtar havuzuyla yük devri, akışlı yanıtlar ve arka planda kalıcı tur yürütme.',
           'JWT ve HTTP-only cookie tabanlı kimlik doğrulama, refresh token rotasyonu ile token bağlama (IP, UserAgent) ve rol/izin bazlı çok kiracılı yetkilendirme kurguladım; SignalR/Socket.IO ile gerçek zamanlı güncellemeler, FCM/APNs ve Web Push bildirimleri, SMTP e-posta entegrasyonları geliştirdim.',
           'Ubuntu sunucularda Docker, Nginx reverse proxy ve SSL ile dağıtım yaptım; GitHub Actions ile test, imaj yayını, otomatik deploy, migration ve sağlık kontrolü içeren, başarısızlıkta önceki sürüme dönen CI/CD hatları kurdum.',
-          'Next.js, React, TanStack Query ve Tailwind CSS ile web istemcileri; React Native (Expo) ile App Store ve Google Play’de yayında olan mobil uygulamalar geliştirdim, EAS ile OTA güncelleme akışı kurdum.',
+          'Next.js, React, TanStack Query ve Tailwind CSS ile web istemcileri; React Native (Expo) ile App Store ve Google Play’de yayında olan mobil uygulamalar geliştirdim, EAS ile OTA güncelleme akışı kurdum. Konya Beşiktaşlılar Derneği’nin üye uygulaması KOBEDER’i ekip içinde geliştirip iki mağazada yayına aldım.',
           'Frontend ekipleri için DTO sözleşmeleri ve API dokümantasyonu hazırladım; canlı ortam hatalarını sunucu loglarından teşhis edip giderdim.',
         ],
         en: [
@@ -168,7 +168,7 @@ export const cv: CV = {
           'Built an in-platform AI agent (Eco AI) with ASP.NET Core 8 and the Anthropic SDK: tool use through generic tools that cover the whole API, parallel reads, user approval for every write, routing from a fast model to a stronger one, prompt-caching-friendly design, key-pool failover on 429/529, streamed responses and persistent background turns.',
           'Implemented JWT and HTTP-only cookie authentication, refresh token rotation with token binding (IP, UserAgent), and role/permission-based multi-tenant authorization; built real-time updates with SignalR/Socket.IO, FCM/APNs and Web Push notifications, and SMTP email integrations.',
           'Deployed on Ubuntu servers with Docker, Nginx reverse proxy and SSL; built GitHub Actions CI/CD pipelines covering tests, image publishing, automated deploys, migrations and health checks, with automatic rollback.',
-          'Built web clients with Next.js, React, TanStack Query and Tailwind CSS, and React Native (Expo) mobile apps live on the App Store and Google Play; set up over-the-air updates with EAS.',
+          'Built web clients with Next.js, React, TanStack Query and Tailwind CSS, and React Native (Expo) mobile apps live on the App Store and Google Play; set up over-the-air updates with EAS. Built KOBEDER, the member app of the Konya Beşiktaş Supporters’ Association, as part of a team and released it on both stores.',
           'Prepared DTO contracts and API documentation for frontend teams; diagnosed and fixed production issues from server logs.',
         ],
       },
@@ -307,6 +307,26 @@ export const cv: CV = {
       tech: ['Python', 'Claude API', 'asyncio', 'SQLite', 'OpenTelemetry', 'Jaeger', 'pytest'],
       links: [{ type: 'source', url: 'https://github.com/abdurrahmanyesilyurt/mevzuat-agent' }],
       qr: { url: 'https://github.com/abdurrahmanyesilyurt/mevzuat-agent', label: { tr: 'Kaynak kodu aç', en: 'Open source code' } },
+    },
+    {
+      name: 'KOBEDER',
+      category: { tr: 'Dernek · Üye uygulaması', en: 'Association · Member app' },
+      platforms: ['iOS', 'Android'],
+      description: {
+        tr: 'Konya Beşiktaşlılar Derneği’nin üye uygulaması: üyelik başvurusu ve yönetim onayı, QR kodlu dijital üye kimliği, aidat ve bağış kayıtları, etkinlikler, maç fikstürü, haberler, paylaşım akışı ve haftalık quiz. Dernek yönetimi başvuruları, ödemeleri ve üye kayıtlarını uygulama içindeki panelden yönetir.',
+        en: 'Member app for the Konya Beşiktaş Supporters’ Association: membership applications with board approval, a QR-coded digital member card, dues and donation records, events, match fixtures, news, a social feed and a weekly quiz. The board manages applications, payments and member records from an in-app admin panel.',
+      },
+      role: {
+        tr: 'Ekip içinde geliştirme: pnpm monorepo (NestJS API, ortak sözleşme ve iş kuralları paketi, Expo mobil uygulaması); SMS doğrulama, sunucunun imzaladığı süreli QR kimlik, push bildirimleri ve EAS ile OTA güncellemeleri; Vitest, sözleşme testleri ve Playwright ile uçtan uca testler; Docker ile dağıtım ve App Store ile Google Play yayını.',
+        en: 'Team development: a pnpm monorepo (NestJS API, a shared package for the API contract and business rules, the Expo mobile app); SMS verification, server-signed expiring QR member cards, push notifications and over-the-air updates with EAS; Vitest, contract tests and end-to-end tests with Playwright; deployment with Docker and releases on the App Store and Google Play.',
+      },
+      tech: ['NestJS', 'PostgreSQL', 'React Native (Expo)', 'Expo Router', 'TanStack Query', 'Zustand', 'Zod', 'Vitest', 'Playwright', 'Docker'],
+      links: [
+        { type: 'web', url: 'https://kobeder.com' },
+        { type: 'app-store', url: 'https://apps.apple.com/tr/app/kobeder/id6845278174' },
+        { type: 'google-play', url: 'https://play.google.com/store/apps/details?id=com.kobeder.app' },
+      ],
+      qr: { url: 'https://kobeder.com', label: { tr: 'Siteyi aç', en: 'Open site' } },
     },
     {
       name: 'EcoYazılım',
