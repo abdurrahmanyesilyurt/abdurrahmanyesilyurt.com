@@ -277,25 +277,30 @@ export function startScene(canvas: HTMLCanvasElement, screens: Screen[], views: 
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const ease = still ? 1 : 1 - Math.exp(-dt * 3.2);
+    const glide = still ? 1 : ease * 0.7;
     const wide = w >= h * 0.95;
     const view = wide ? views.wide : views.tall;
+    // Kısa ekranda sahne yukarı kayar, adın üstüne binmesin.
+    const lift = Math.max(0, (wide ? 560 : 720) - canvas.clientHeight) * ratio * (wide ? 0.25 : 0.8);
 
-    // Seçilen ekran parlar, kamera ona doğru biraz döner
+    // Seçilen ekran parlar. Kamera onun önüne geçer, yüksektekiler için öndeki ekranların üstüne çıkar;
+    // ekran her pencerede yazıların üstünde kalan boşluğa sığar.
     screens.forEach((_, i) => (level[i] = mix(level[i], focus < 0 || focus === i ? 1 : 0.18, ease)));
     let eyeWish = view.eye;
     let lookWish = view.look;
     if (focus >= 0) {
       const { at, turn, size } = screens[focus];
-      const back = size[0] * (wide ? 1.5 : 2.6);
-      eyeWish = mix3(view.eye, [at[0] + Math.sin(turn) * back, view.eye[1], at[2] + Math.cos(turn) * back], 0.42);
-      const gap = eyeWish[2] - at[2];
-      lookWish = [mix(eyeWish[0], at[0], 0.92), at[1] - gap * (wide ? 0.09 : 0.14), at[2]];
+      const span = 2 * Math.tan((view.fov * Math.PI) / 360);
+      const away = Math.max(size[0] / (span * (w / h) * (wide ? 0.42 : 0.84)), size[1] / (span * (wide ? 0.42 : 0.4)));
+      const side = turn * 0.6;
+      eyeWish = [at[0] + Math.sin(side) * away, Math.max(view.eye[1], at[1] - 1.9), at[2] + Math.cos(side) * away];
+      lookWish = [at[0], at[1] - away * span * ((wide ? 0.13 : 0.17) - lift / h), at[2]];
     }
     // Bakış yönü uzaklıktan bağımsız olsun diye birim vektörle taşınır
     const aim = unit([lookWish[0] - eyeWish[0], lookWish[1] - eyeWish[1], lookWish[2] - eyeWish[2]]);
     for (let k = 0; k < 3; k++) {
-      stand[k] = started ? mix(stand[k], eyeWish[k], ease * 0.7) : eyeWish[k];
-      gaze[k] = started ? mix(gaze[k], aim[k], ease * 0.7) : aim[k];
+      stand[k] = started ? mix(stand[k], eyeWish[k], glide) : eyeWish[k];
+      gaze[k] = started ? mix(gaze[k], aim[k], glide) : aim[k];
     }
     started = true;
     pointer.x = mix(pointer.x, pointer.tx, ease);
@@ -343,9 +348,7 @@ export function startScene(canvas: HTMLCanvasElement, screens: Screen[], views: 
     gl.uniform3fv(u.up, up);
     gl.uniform3fv(u.fwd, fwd);
     gl.uniform1f(u.lens, lensAt(mix(view.fov, endFov, k)));
-    // Kısa ekranda sahne yukarı kayar, adın üstüne binmesin.
-    const lift = Math.max(0, (wide ? 560 : 720) - canvas.clientHeight) * ratio;
-    gl.uniform1f(u.shift, mix(lift * (wide ? 0.25 : 0.8), 0, k));
+    gl.uniform1f(u.shift, mix(lift, 0, k));
     gl.uniform1f(u.grain, still ? 1 : Math.floor(now / 55) % 97);
     gl.uniform1f(u.flat, Math.min(1, Math.max(0, (walk - 0.5) / 0.4)));
     gl.uniform3fv(
