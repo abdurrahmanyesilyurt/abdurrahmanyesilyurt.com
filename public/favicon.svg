@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Karanlık salonda yanan ekran ve zemindeki yansıması -->
+  <!-- Adın baş harfleri, Mona Sans'tan çizime çevrildi -->
   <rect width="64" height="64" fill="#050505"/>
-  <path fill="#cbbfb5" d="M10 14 54 10v30l-44-3z"/>
-  <path fill="#cbbfb5" opacity=".28" d="m10 41 44 4v11L10 47z"/>
+  <path fill="#cbbfb5" d="M2.2 52 12.5 12H23.9L34.2 52H26L19.6 24.1L18.4 18.3H18L16.8 24.1L10.4 52ZM11.7 44 12.9 37.7H23.5L24.7 44ZM41.8 52V36.7L30.2 12H39.2L43.6 24.1L45.7 29.7H46.1L48.3 24.1L52.8 12H61.8L50.1 36.7V52Z"/>
 </svg>
