@@ -96,12 +96,12 @@
   }
 
   .section {
-    margin-top: clamp(110px, 13vw, 220px);
+    margin-top: clamp(80px, 8.5vw, 140px);
   }
 
   .section-title {
-    margin-bottom: clamp(32px, 5vw, 84px);
-    font-size: clamp(50px, 9vw, 164px);
+    margin-bottom: clamp(24px, 2.8vw, 48px);
+    font-size: clamp(42px, 5.4vw, 96px);
     line-height: 0.95;
     letter-spacing: -0.045em;
   }
@@ -139,6 +139,54 @@
     .row-aside {
       padding-top: 0.5em;
     }
+  }
+
+  /* Kapalı duran satır: başlık görünür, ayrıntı tıklayınca açılır. Baskıda hepsi açıktır (public/site.js) */
+  .fold {
+    border-top: 1px solid var(--line);
+  }
+
+  .fold:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fold summary {
+    display: grid;
+    align-items: baseline;
+    gap: 2px var(--gap);
+    padding-block: 18px;
+    padding-right: 44px;
+    position: relative;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fold summary::after {
+    content: "+";
+    position: absolute;
+    top: 16px;
+    right: 4px;
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .fold details[open] > summary::after {
+    content: "−";
+  }
+
+  .fold summary:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .fold-body {
+    padding-bottom: 30px;
   }
 
   .plain-link {
@@ -356,6 +404,24 @@
     margin-top: 0.4mm;
     font-size: inherit;
     font-weight: 600;
+  }
+
+  .fold,
+  .fold:last-child {
+    border: 0;
+  }
+
+  .fold summary {
+    padding: 0;
+  }
+
+  .fold summary::after,
+  .fold details[open] > summary::after {
+    content: none;
+  }
+
+  .fold-body {
+    padding: 0;
   }
 
   .keep-together {

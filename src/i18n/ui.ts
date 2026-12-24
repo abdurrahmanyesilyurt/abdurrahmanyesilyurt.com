@@ -5,7 +5,7 @@ export const languages = {
 
 export type Lang = keyof typeof languages;
 
-export const sectionKeys = ['about', 'projects', 'experience', 'skills', 'education', 'writing', 'contact'] as const;
+export const sectionKeys = ['about', 'projects', 'experience', 'education', 'skills', 'writing', 'contact'] as const;
 export type SectionKey = (typeof sectionKeys)[number];
 
 interface UI {
@@ -35,6 +35,8 @@ interface UI {
   contactLinks: { email: string; github: string; linkedin: string };
   projectRole: string;
   technologies: string;
+  /** Yetenekler bölümünde bütün listeyi açan satır */
+  allSkills: string;
   projectLinks: { web: string; 'google-play': string; 'app-store': string; source: string };
   builtWith: string;
   lastUpdated: string;
@@ -90,6 +92,7 @@ export const ui: Record<Lang, UI> = {
     contactLinks: { email: 'E-posta', github: 'GitHub', linkedin: 'LinkedIn' },
     projectRole: 'Rolüm',
     technologies: 'Teknolojiler',
+    allSkills: 'Bütün teknolojiler',
     projectLinks: { web: 'Web sitesi', 'google-play': 'Google Play', 'app-store': 'App Store', source: 'Kaynak kod (GitHub)' },
     builtWith: 'Astro ile yazıldı · Vercel’de yayında',
     lastUpdated: 'Son güncelleme',
@@ -142,6 +145,7 @@ export const ui: Record<Lang, UI> = {
     contactLinks: { email: 'Email', github: 'GitHub', linkedin: 'LinkedIn' },
     projectRole: 'My role',
     technologies: 'Technologies',
+    allSkills: 'All technologies',
     projectLinks: { web: 'Website', 'google-play': 'Google Play', 'app-store': 'App Store', source: 'Source code (GitHub)' },
     builtWith: 'Built with Astro · Hosted on Vercel',
     lastUpdated: 'Last updated',

@@ -1,4 +1,6 @@
 ---
+// Yayındaki ürünler tek bir perdede: soldaki ada basınca perde o ürüne geçer. Dar ekranda ürünler
+// yana kaydırılır. Açık kaynak projeler altta kapalı satırlar hâlinde durur. Baskıda hepsi alt alta basılır.
 import { Picture } from 'astro:assets';
 import Section from './Section.astro';
 import QrCode from './QrCode.astro';
@@ -21,54 +23,43 @@ const linksOf = (project: Project) =>
     printText: link.type === 'web' || link.type === 'source' ? displayUrl(link.url) : s.projectLinks[link.type],
   }));
 
-const items = [
-  ...shown.map(({ project, image, phone, wide }) => ({ project, image, phone, wide, first: false })),
-  ...listed.map((project, i) => ({ project, image: undefined, phone: undefined, wide: true, first: i === 0 })),
-];
 const shotAlt = (name: string) => (lang === 'tr' ? `${name} sitesinin ana sayfası` : `The ${name} home page`);
 ---
 
 <Section id={s.sections.projects.id} title={s.sections.projects.label} class="projects">
-  <div class="grid">
-    {
-      items.map(({ project, image, phone, wide, first }) => (
-        <>
-          {first && <h3 class="open no-print">{s.openSource}</h3>}
-          <article class:list={['project keep-together', wide && 'wide', !image && 'plain', phone && 'paired']}>
-            {image && (
-              <div class="shots no-print" data-switch>
-                <Picture
-                  src={image}
-                  alt={shotAlt(project.name)}
-                  formats={['avif', 'webp']}
-                  widths={[640, 1080, 1600, 2160]}
-                  sizes={phone ? '(min-width: 860px) 76vw, 100vw' : wide ? '100vw' : '(min-width: 860px) 47vw, 100vw'}
-                  quality={78}
-                />
-                {phone && (
-                  <Picture
-                    src={phone}
-                    alt={lang === 'tr' ? `${project.name} telefonda` : `${project.name} on a phone`}
-                    formats={['avif', 'webp']}
-                    widths={[390, 780]}
-                    sizes="(min-width: 860px) 21vw, 40vw"
-                    quality={78}
-                    class="phone"
-                  />
-                )}
-              </div>
-            )}
+  <div class="stage" data-products>
+    <ul class="names no-print">
+      {
+        shown.map(({ project }, i) => (
+          <li>
+            <button type="button" data-pick aria-pressed={i === 0 ? 'true' : 'false'}>
+              {project.name}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
 
+    <div class="track">
+      {
+        shown.map(({ project, image }, i) => (
+          <article class:list={['project keep-together', i === 0 && 'is-active']} data-slide>
+            <div class="shot no-print">
+              <Picture
+                src={image}
+                alt={shotAlt(project.name)}
+                formats={['avif', 'webp']}
+                widths={[640, 1080, 1600, 2160]}
+                sizes="(min-width: 860px) 64vw, 86vw"
+                quality={78}
+              />
+            </div>
             <div class="head">
               <h3 class="entry-title">{project.name}</h3>
               <p class="kind">
                 {t(project.category, lang)}
                 {project.platforms && project.platforms.length > 0 && <span lang="en">, {project.platforms.join(', ')}</span>}
               </p>
-            </div>
-
-            <div class="text">
-              <p>{t(project.description, lang)}</p>
               <ul class="links no-print">
                 {linksOf(project).map((link) => (
                   <li>
@@ -76,6 +67,9 @@ const shotAlt = (name: string) => (lang === 'tr' ? `${name} sitesinin ana sayfas
                   </li>
                 ))}
               </ul>
+            </div>
+            <div class="text">
+              <p>{t(project.description, lang)}</p>
               <details data-expandable>
                 <summary>
                   <span class="no-print">{`${s.projectRole}, ${s.technologies.toLocaleLowerCase(lang)}`}</span>
@@ -85,7 +79,6 @@ const shotAlt = (name: string) => (lang === 'tr' ? `${name} sitesinin ana sayfas
                 <p class="tech no-print" lang="en">{project.tech.join(', ')}</p>
               </details>
             </div>
-
             <p class="print-only print-meta">
               {project.tech.join(', ')}. {linksOf(project).map((link) => link.printText).join(', ')}
             </p>
@@ -95,112 +88,145 @@ const shotAlt = (name: string) => (lang === 'tr' ? `${name} sitesinin ana sayfas
               </div>
             )}
           </article>
-        </>
+        ))
+      }
+    </div>
+  </div>
+
+  <h3 class="open no-print">{s.openSource}</h3>
+  <div class="listed">
+    {
+      listed.map((project) => (
+        <article class="project fold keep-together">
+          <details data-expandable>
+            <summary class="head">
+              <h3 class="entry-title">{project.name}</h3>
+              <span class="kind">{t(project.category, lang)}</span>
+            </summary>
+            <div class="fold-body text">
+              <p>{t(project.description, lang)}</p>
+              {project.role && (
+                <p class="role">
+                  <b>{s.projectRole}: </b>
+                  {t(project.role, lang)}
+                </p>
+              )}
+              <p class="tech no-print" lang="en">{project.tech.join(', ')}</p>
+              <ul class="links no-print">
+                {linksOf(project).map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+          <p class="print-only print-meta">
+            {project.tech.join(', ')}. {linksOf(project).map((link) => link.printText).join(', ')}
+          </p>
+          {project.qr && (
+            <div class="print-only qr">
+              <QrCode value={project.qr.url} label={`${project.name}: ${t(project.qr.label, lang)}`} />
+            </div>
+          )}
+        </article>
       ))
     }
   </div>
 </Section>
 
 <script>
-  // Ekran görüntüleri salondaki gibi: görünür olunca yanar
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        for (const { isIntersecting, target } of entries) {
-          if (!isIntersecting) continue;
-          target.classList.add('is-on');
-          watcher.unobserve(target);
-        }
-      },
-      { rootMargin: '0px 0px -12% 0px' },
-    );
-    for (const shot of document.querySelectorAll('[data-switch]')) {
-      // Sayfa ortadan açıldıysa ekrandakiler zaten yanık başlasın
-      if (shot.getBoundingClientRect().top < innerHeight * 0.88) continue;
-      shot.classList.add('is-off');
-      watcher.observe(shot);
-    }
-  }
+  // Ada basınca perde o ürüne geçer; ekran salondaki gibi titreyerek yanar (.is-active, .is-lit)
+  const stage = document.querySelector<HTMLElement>('[data-products]')!;
+  const picks = [...stage.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+  const slides = [...stage.querySelectorAll<HTMLElement>('[data-slide]')];
+  picks.forEach((pick, index) => {
+    pick.addEventListener('click', () => {
+      picks.forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === index);
+        slide.classList.toggle('is-lit', i === index);
+      });
+    });
+  });
 </script>
 
 <style>
-  .grid {
-    display: grid;
-    gap: clamp(72px, 8vw, 140px) clamp(20px, 2.4vw, 40px);
+  /* Dar ekran (ve JavaScript'siz tarayıcı): yana kaydırılan şerit, sıradaki ürün kenardan görünür */
+  .names {
+    display: none;
   }
 
-  .shots {
-    display: grid;
-    gap: clamp(10px, 1.6vw, 28px);
+  .track {
+    display: flex;
+    gap: 16px;
+    margin-inline: calc(var(--page-pad) * -1);
+    padding-inline: var(--page-pad);
+    scroll-padding-inline: var(--page-pad);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  .shots :global(img) {
+  .track > .project {
+    flex: 0 0 min(86%, 620px);
+    scroll-snap-align: start;
+  }
+
+  .shot {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+
+  .shot :global(img) {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
   }
 
-  .shots :global(picture) {
-    min-width: 0;
-  }
-
-  .is-off {
-    opacity: 0.06;
-  }
-
-  .is-on {
-    opacity: 1;
-    animation: switch-on 0.6s linear;
-  }
-
-  @keyframes switch-on {
-    0%,
-    18% {
-      opacity: 0.06;
-    }
-    20%,
-    30% {
-      opacity: 0.7;
-    }
-    32%,
-    44% {
-      opacity: 0.16;
-    }
-    46%,
-    100% {
-      opacity: 1;
-    }
-  }
-
-  .head {
-    margin-top: 22px;
+  .track .head {
+    margin-top: 20px;
   }
 
   .kind {
-    margin-top: 6px;
     color: var(--ink-2);
     font-size: 17px;
   }
 
+  .track .kind {
+    margin-top: 6px;
+  }
+
+  .track .text {
+    margin-top: 14px;
+  }
+
   .text {
-    margin-top: 16px;
-    max-width: 40em;
+    max-width: 44em;
+  }
+
+  .track .text > p {
+    font-size: 17px;
+    line-height: 1.5;
   }
 
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 24px;
-    margin-top: 16px;
+    gap: 2px 22px;
+    margin-top: 10px;
     font-weight: 500;
   }
 
   .links a {
     display: inline-block;
-    padding-block: 4px;
+    padding-block: 8px;
   }
 
-  summary {
+  .track summary {
     display: flex;
     align-items: center;
     width: fit-content;
@@ -210,27 +236,31 @@ const shotAlt = (name: string) => (lang === 'tr' ? `${name} sitesinin ana sayfas
     list-style: none;
   }
 
-  summary::-webkit-details-marker {
+  .track summary::-webkit-details-marker {
     display: none;
   }
 
-  summary::after {
+  .track summary::after {
     content: "+";
     margin-left: 0.5em;
     font-size: 1.25em;
     line-height: 1;
   }
 
-  details[open] summary::after {
+  .track details[open] summary::after {
     content: "−";
   }
 
-  summary:hover {
+  .track summary:hover {
     color: var(--ink);
   }
 
   .role {
     margin-top: 6px;
+  }
+
+  .role b {
+    font-weight: 500;
   }
 
   .tech {
@@ -239,98 +269,190 @@ const shotAlt = (name: string) => (lang === 'tr' ? `${name} sitesinin ana sayfas
   }
 
   .open {
-    grid-column: 1 / -1;
-    margin-bottom: calc(clamp(72px, 8vw, 140px) * -1 + 28px);
-    font-size: clamp(32px, 4.4vw, 76px);
-    letter-spacing: -0.04em;
+    margin-top: clamp(56px, 6vw, 100px);
+    margin-bottom: 26px;
+    font-size: clamp(28px, 2.6vw, 44px);
   }
 
-  .plain {
-    border-top: 1px solid var(--line);
-    padding-top: 6px;
+  .listed .entry-title {
+    font-size: clamp(23px, 1.9vw, 31px);
   }
 
-  .plain + .plain {
-    margin-top: calc(clamp(72px, 8vw, 140px) * -1 + 34px);
+  .listed .role {
+    margin-top: 14px;
+    color: var(--ink-2);
   }
 
   @media (min-width: 860px) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .wide {
-      grid-column: 1 / -1;
-    }
-
-    /* Sütunlar iki görüntünün en-boy oranı (1440/900 ve 780/1688): ikisi aynı yükseklikte biter */
-    .paired .shots {
-      grid-template-columns: 1.6fr 0.4621fr;
-    }
-
-    .wide:not(.plain),
-    .plain {
-      display: grid;
+    .listed summary {
       grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      column-gap: var(--gap);
+      padding-right: 0;
     }
 
-    .wide .shots {
-      grid-column: 1 / -1;
-    }
-
-    .wide .text {
-      margin-top: 24px;
+    .listed .text {
+      margin-left: calc((100% - var(--gap)) / 3 + var(--gap));
     }
   }
 
-  @media (max-width: 859px) {
-    /* Telefonda görüntü ekranın iki kenarına dayanır */
-    .shots {
-      margin-inline: calc(var(--page-pad) * -1);
+  @media screen and (min-width: 860px) {
+    :global(.js) .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--gap);
     }
 
-    .shots :global(.phone) {
-      display: none;
+    :global(.js) .names {
+      display: block;
+    }
+
+    .names button {
+      display: block;
+      width: 100%;
+      padding-block: 0.16em;
+      color: var(--ink-2);
+      font-size: clamp(30px, 3.3vw, 58px);
+      font-weight: 560;
+      font-stretch: 88%;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      text-align: left;
+      cursor: pointer;
+      opacity: 0.62;
+      transition: opacity 0.15s;
+    }
+
+    .names button:hover,
+    .names button[aria-pressed="true"] {
+      color: var(--ink);
+      opacity: 1;
+    }
+
+    /* Bütün ürünler aynı yerde üst üste durur, yalnızca seçilen görünür */
+    :global(.js) .track {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    :global(.js) .track > .project {
+      grid-area: 1 / 1;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      align-content: start;
+      gap: 0 32px;
+      visibility: hidden;
+    }
+
+    :global(.js) .track > .is-active {
+      visibility: visible;
+    }
+
+    :global(.js) .shot {
+      grid-column: 1 / -1;
+      max-height: 60svh;
+      width: 100%;
+    }
+
+    /* Ad zaten solda yanıyor */
+    :global(.js) .track .entry-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    :global(.js) .track .kind {
+      margin-top: 0;
+      color: var(--ink);
+    }
+
+    :global(.js) .track .text {
+      margin-top: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-lit .shot {
+      animation: switch-on 0.5s linear;
+    }
+  }
+
+  @keyframes switch-on {
+    0%,
+    14% {
+      opacity: 0.06;
+    }
+    16%,
+    26% {
+      opacity: 0.7;
+    }
+    28%,
+    40% {
+      opacity: 0.16;
+    }
+    42%,
+    100% {
+      opacity: 1;
     }
   }
 
   /* Baskıda görüntü yok; metin solda, QR kod sağda */
   @media print {
-    .grid {
+    .stage,
+    .track {
       display: block;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
     }
 
-    .project,
-    .wide:not(.plain),
-    .plain {
+    .project {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 17mm;
       gap: 0.8mm 6mm;
-      border: 0;
-      padding: 0;
     }
 
     .project:not(:first-child),
-    .plain + .plain {
+    .listed .project {
       margin-top: 4.2mm;
     }
 
-    .head,
-    .text,
-    .wide .text {
+    .track .head,
+    .track .text,
+    .project > details {
       grid-column: 1;
       max-width: none;
       margin: 0;
     }
 
-    .head {
+    .text {
+      max-width: none;
+    }
+
+    .head,
+    .listed summary.head {
       display: flex;
       align-items: baseline;
       gap: 3mm;
     }
 
-    .kind {
+    .listed .text {
+      margin: 0.8mm 0 0;
+    }
+
+    .track .text > p {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    .listed .entry-title {
+      font-size: 11.5pt;
+    }
+
+    .kind,
+    .track .kind {
       margin: 0;
       font-size: 8.4pt;
     }
@@ -341,25 +463,34 @@ const shotAlt = (name: string) => (lang === 'tr' ? `${name} sitesinin ana sayfas
       font-size: 8.4pt;
     }
 
-    summary {
+    .track summary {
       display: inline;
       color: inherit;
       font-weight: 600;
     }
 
-    details[open] summary::after,
-    summary::after {
+    .track details[open] summary::after,
+    .track summary::after {
       content: none;
     }
 
-    details {
+    .track details {
       margin-top: 0.6mm;
     }
 
-    .role,
-    details::details-content {
+    .track .role,
+    .track details::details-content {
       display: inline;
       margin: 0;
+    }
+
+    .listed .role {
+      margin-top: 0.6mm;
+      color: inherit;
+    }
+
+    .role b {
+      font-weight: 600;
     }
 
     .qr {

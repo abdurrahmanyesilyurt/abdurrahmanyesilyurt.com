@@ -18,53 +18,143 @@ const entries = cv.experience.map((job) => {
 ---
 
 <Section id={s.sections.experience.id} title={s.sections.experience.label} class="experience">
-  <div>
-    {
-      entries.map(({ job, highlights, keepTogether }) => (
-        <article class:list={['row', keepTogether && 'keep-together']}>
-          <div class="row-aside">
-            <p>
-              <time datetime={job.start}>{formatDate(job.start, lang)}</time>
-              {(job.current || job.end) && ' – '}{job.current ? s.present : job.end && <time datetime={job.end}>{formatDate(job.end, lang)}</time>}
-            </p>
-            {job.location && <p>{t(job.location, lang)}</p>}
-            {job.detail && <p>{t(job.detail, lang)}</p>}
-          </div>
-          <div>
-            <h3 class="entry-title">{t(job.role, lang)}</h3>
-            <p class="row-sub">{t(job.company, lang)}</p>
-            {highlights.length > 0 && (
-              <ul>
-                {highlights.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
+  {
+    entries.map(({ job, highlights, keepTogether }) => (
+      <article class:list={['fold', keepTogether && 'keep-together']}>
+        <details data-expandable>
+          <summary>
+            <div class="when">
+              <p>
+                <time datetime={job.start}>{formatDate(job.start, lang)}</time>
+                {(job.current || job.end) && ' – '}{job.current ? s.present : job.end && <time datetime={job.end}>{formatDate(job.end, lang)}</time>}
+              </p>
+              {job.location && <p class="print-only">{t(job.location, lang)}</p>}
+              {job.detail && <p class="print-only">{t(job.detail, lang)}</p>}
+            </div>
+            <div>
+              <h3 class="entry-title">{t(job.role, lang)}</h3>
+              <p class="row-sub">{t(job.company, lang)}</p>
+            </div>
+          </summary>
+          <div class="fold-body">
+            {(job.location || job.detail) && (
+              <p class="no-print">{[job.location, job.detail].filter((v) => v !== undefined).map((v) => t(v, lang)).join('. ')}</p>
             )}
+            <ul>
+              {highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
           </div>
-        </article>
-      ))
-    }
-  </div>
+        </details>
+      </article>
+    ))
+  }
+  {/* Ayrıntılar kapalı durduğu için hepsini tek seferde isteyene */}
+  <button type="button" data-print class="pdf no-print">{s.savePdf}</button>
 </Section>
 
 <style>
-  ul {
-    margin-top: 20px;
-    max-width: 44em;
+  .when {
     color: var(--ink-2);
+    font-size: 17px;
   }
 
-  li + li {
+  .entry-title {
+    font-size: clamp(23px, 1.9vw, 31px);
+  }
+
+  .row-sub {
+    margin-top: 4px;
+    font-size: 18px;
+  }
+
+  .fold-body {
+    max-width: 44em;
+    color: var(--ink-2);
+    font-size: 17px;
+  }
+
+  ul {
     margin-top: 12px;
   }
 
+  li + li {
+    margin-top: 10px;
+  }
+
+  .fold:last-of-type {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pdf {
+    min-height: 44px;
+    margin-top: 18px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.26em;
+    cursor: pointer;
+  }
+
+  .pdf:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  @media (min-width: 640px) {
+    summary {
+      grid-template-columns: 11em minmax(0, 1fr);
+      column-gap: 24px;
+    }
+
+    .fold-body {
+      margin-left: calc(11em * 18 / 17 + 24px);
+    }
+  }
+
   @media print {
-    ul {
+    .fold:last-of-type {
+      border: 0;
+    }
+
+    .fold + .fold {
+      margin-top: 4mm;
+    }
+
+    /* Tarih sütunu yer kaplamaz; altındaki satırlar maddelerin soluna taşar */
+    summary {
+      grid-template-columns: 34mm minmax(0, 1fr);
+      column-gap: 6mm;
+      break-inside: avoid;
+      break-after: avoid;
+    }
+
+    .when {
+      height: 0;
+      font-size: 8.4pt;
+    }
+
+    .entry-title {
+      font-size: 11.5pt;
+    }
+
+    .row-sub {
+      margin-top: 0.4mm;
+      font-size: inherit;
+      break-after: avoid;
+    }
+
+    .fold-body {
       max-width: none;
+      margin-left: 40mm;
+      color: var(--ink);
+      font-size: inherit;
+    }
+
+    ul {
       margin-top: 1.2mm;
       padding-left: 1.1em;
       list-style: square;
-      color: var(--ink);
     }
 
     li {
@@ -73,10 +163,6 @@ const entries = cv.experience.map((job) => {
 
     li + li {
       margin-top: 0.8mm;
-    }
-
-    .row-sub {
-      break-after: avoid;
     }
   }
 </style>

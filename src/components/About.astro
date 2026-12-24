@@ -65,17 +65,6 @@ const facts = [
   </div>
 </section>
 
-<div class="page work no-print">
-  {
-    cv.about.work.map((item) => (
-      <div>
-        <h3>{t(item.name, lang)}</h3>
-        <p>{t(item.text, lang)}</p>
-      </div>
-    ))
-  }
-</div>
-
 <style>
   /* Sahnenin son yetmiş birimiyle örtüşür: ekran ışığa döndüğünde ilk satırlar gelmeye başlar */
   .about {
@@ -156,28 +145,6 @@ const facts = [
     height: auto;
   }
 
-  .work {
-    display: grid;
-    gap: 36px var(--gap);
-    padding-top: clamp(48px, 5vw, 84px);
-  }
-
-  h3 {
-    font-size: clamp(24px, 1.9vw, 31px);
-  }
-
-  .work p {
-    margin-top: 12px;
-    color: var(--ink-2);
-    font-size: 17px;
-  }
-
-  @media (min-width: 640px) {
-    .work {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
   /* Fotoğraf sağ ve alt kenara yaslanır, ceket alttaki karanlığa karışır */
   @media (min-width: 860px) {
     .body {
@@ -188,13 +155,6 @@ const facts = [
     .photo {
       margin-left: 0;
       margin-right: calc(max(0px, 100vw - 1680px) / -2 - var(--page-pad));
-    }
-  }
-
-  @media (min-width: 1100px) {
-    .work {
-      grid-template-columns: repeat(4, 1fr);
-      gap: 32px;
     }
   }
 </style>

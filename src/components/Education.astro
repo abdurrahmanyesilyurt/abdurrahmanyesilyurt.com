@@ -70,6 +70,45 @@ const levelName = (level: string) => (level === 'native' ? s.native : level === 
 </Section>
 
 <style>
+  /* Deneyimin yanındaki dar sütunda durur: kenar sütunu üste geçer */
+  @media screen {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      padding-block: 18px;
+    }
+
+    .row-aside {
+      padding-top: 0;
+    }
+
+    .entry-title {
+      font-size: clamp(23px, 1.9vw, 31px);
+    }
+
+    .row-sub {
+      margin-top: 4px;
+      font-size: 18px;
+    }
+
+    .row-sub + .text {
+      font-size: 17px;
+    }
+
+    li {
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    li b {
+      font-size: 18px;
+    }
+
+    li + li {
+      margin-top: 10px;
+    }
+  }
+
   .row-sub + .text {
     color: var(--ink-2);
     margin-top: 14px;
@@ -79,13 +118,8 @@ const levelName = (level: string) => (level === 'native' ? s.native : level === 
     max-width: 44em;
   }
 
-  li + li {
-    margin-top: 12px;
-  }
-
   li b {
     display: block;
-    font-size: 20px;
     font-weight: 500;
   }
 

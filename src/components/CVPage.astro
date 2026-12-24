@@ -60,19 +60,53 @@ const jsonLd = {
   <main id="main">
     <Hero lang={lang} />
     <About lang={lang} />
-    <div class="page sections">
-    {hasContent.projects && <Projects lang={lang} />}
-    {hasContent.experience && <Experience lang={lang} />}
-    {hasContent.skills && <Skills lang={lang} />}
-    {hasContent.education && <Education lang={lang} />}
-    {hasContent.writing && <Writing lang={lang} posts={posts} />}
-    <Contact lang={lang} />
+    <div class="sections">
+      <div class="page">
+        {hasContent.projects && <Projects lang={lang} />}
+      </div>
+      {/* Karanlığın ortasında ikinci aydınlık bölüm: yazı ağırlıklı kısım burada okunur */}
+      <div class="career" data-light>
+        <div class="page">
+          {hasContent.experience && <Experience lang={lang} />}
+          {hasContent.education && <Education lang={lang} />}
+        </div>
+      </div>
+      <div class="page">
+        {hasContent.skills && <Skills lang={lang} />}
+        {hasContent.writing && <Writing lang={lang} posts={posts} />}
+        <Contact lang={lang} />
+      </div>
     </div>
   </main>
   <Footer lang={lang} />
 </Base>
 
 <style>
+  @media screen {
+    .career {
+      margin-top: clamp(80px, 8.5vw, 140px);
+      background: var(--ground);
+      color: var(--ink);
+      padding-block: clamp(60px, 6vw, 100px);
+    }
+
+    .career > .page {
+      display: grid;
+      gap: 64px var(--gap);
+    }
+
+    .career :global(.section) {
+      margin-top: 0;
+      min-width: 0;
+    }
+  }
+
+  @media screen and (min-width: 1000px) {
+    .career > .page {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+
   /* Ekranda projeler önde; basılı CV'de alışılmış sıra: önce deneyim */
   @media print {
     .sections {
@@ -80,13 +114,21 @@ const jsonLd = {
       flex-direction: column;
     }
 
-    .sections > :global(.projects) {
+    .sections .page,
+    .career {
+      display: contents;
+    }
+
+    .sections :global(.projects) {
       order: 1;
     }
 
-    .sections > :global(.skills),
-    .sections > :global(.education) {
+    .sections :global(.skills) {
       order: 2;
+    }
+
+    .sections :global(.education) {
+      order: 3;
     }
   }
 </style>
