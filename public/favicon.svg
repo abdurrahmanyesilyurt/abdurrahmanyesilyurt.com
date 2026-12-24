@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Adın baş harfleri, Mona Sans'tan çizime çevrildi -->
+  <!-- Bitişik AY logosu -->
   <rect width="64" height="64" fill="#050505"/>
-  <path fill="#cbbfb5" d="M2.2 52 12.5 12H23.9L34.2 52H26L19.6 24.1L18.4 18.3H18L16.8 24.1L10.4 52ZM11.7 44 12.9 37.7H23.5L24.7 44ZM41.8 52V36.7L30.2 12H39.2L43.6 24.1L45.7 29.7H46.1L48.3 24.1L52.8 12H61.8L50.1 36.7V52Z"/>
+  <path fill="#cbbfb5" fill-rule="evenodd" transform="translate(7.5 8) scale(.5333)" d="M0 90 30 0H47L61 42 75 0H92L69.5 67.5 77 90H60L52.5 67.5H24.5L17 90Z M29.5 52.5H47.5L38.5 25.5Z"/>
 </svg>
