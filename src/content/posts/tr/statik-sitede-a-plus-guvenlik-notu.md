@@ -25,10 +25,10 @@ upgrade-insecure-requests
 
 Bunun bedeli, sayfada **hiç satır içi kod kalmaması** gerekmesi. Bu sitede bunun dört kaynağı vardı:
 
-1. **Tema script'i.** Açık/koyu tema tercihinin sayfa boyanmadan önce uygulanması için genelde `<head>` içine küçük bir satır içi script konur. Onu `public/site.js` dosyasına taşıdım ve `<script src="/site.js">` ile yüklüyorum. Aynı dosya tema ve PDF düğmelerinin tıklamalarını da olay delegasyonuyla dinliyor.
+1. **Tema script'i.** Açık/koyu tema tercihinin sayfa boyanmadan önce uygulanması için genelde `<head>` içine küçük bir satır içi script konur. Onu `public/site.js` dosyasına taşıdım ve `<script src="/site.js">` ile yüklüyorum. Aynı dosya menünün ve PDF düğmesinin tıklamalarını da olay delegasyonuyla dinliyor.
 2. **Font tanımları.** Astro'nun font bileşeni `@font-face` kurallarını satır içi bir `<style>` olarak basıyordu. Fontları Fontsource paketlerinden içe aktardım; kurallar artık paketlenmiş CSS dosyasının içinde.
 3. **`style=""` öznitelikleri.** Animasyon gecikmeleri için kullandığım `style="--i: 3"` gibi öznitelikleri Tailwind'in keyfi özellik sınıflarıyla (`[--i:3]`) değiştirdim; değer CSS dosyasına yazılıyor.
-4. **Stil basan araçlar.** Kod renklendirmede Shiki her token için satır içi stil üretiyor. Bu blogda Prism kullanıyorum, çünkü yalnızca sınıf adı basıyor. Proje kartlarındaki QR kodlar da build sırasında tek bir SVG `path` olarak üretiliyor.
+4. **Stil basan araçlar.** Kod renklendirmede Shiki her token için satır içi stil üretiyor. Bu blogda Prism kullanıyorum, çünkü yalnızca sınıf adı basıyor. PDF çıktısındaki QR kodlar da build sırasında tek bir SVG `path` olarak üretiliyor.
 
 `<script type="application/ld+json">` ile eklenen yapısal veri bir istisna: çalıştırılmayan bir veri bloğu olduğu için CSP'ye takılmıyor.
 

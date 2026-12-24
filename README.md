@@ -12,20 +12,19 @@ Source code of my personal CV website — **[abdurrahmanyesilyurt.com](https://w
 
 </div>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshot-dark.png">
-  <img alt="The homepage of abdurrahmanyesilyurt.com" src=".github/assets/screenshot-light.png">
-</picture>
+![The homepage: product screens lighting a dark hall](.github/assets/screenshot-dark.png)
+
+![The About section](.github/assets/screenshot-light.png)
 
 ## Features
 
 - **Bilingual.** Turkish at `/`, English at `/en/`, with `hreflang` alternates and a sitemap.
 - **One content file.** All CV data lives in a typed [`src/data/cv.ts`](src/data/cv.ts); both languages sit side by side.
 - **Print-ready.** <kbd>Ctrl</kbd>+<kbd>P</kbd> (or the download button) produces a clean A4 PDF of the CV, with contact details at the top.
-- **Projects with QR codes.** Each project links its live site and App Store / Google Play listings; QR codes are generated at build time (no third-party service), so they work on the printed CV too.
+- **A hall lit by real products.** The home page opens in a dark hall whose only light comes from the screens of live products: one WebGL2 fragment shader, no 3D library ([`src/scripts/salon.ts`](src/scripts/salon.ts)). Scrolling walks through a screen into the About section. Browsers without WebGL2 get a still image.
+- **QR codes in print.** Each project on the printed CV carries a QR code to its public page, generated at build time (no third-party service).
 - **Writing.** A Markdown blog in both languages with RSS feeds, reading time and Prism syntax highlighting (class-based, so it works under the strict CSP).
-- **Light and dark themes** that follow the system setting, with a manual toggle.
-- **Static and fast.** No client-side framework; the only JavaScript is a sub-1 KB theme toggle.
+- **Static and fast.** No client-side framework; the site's own JavaScript is a few small files for the scene, the opening, the menu and printing.
 - **Accessible.** Semantic HTML, skip link, visible focus states and `prefers-reduced-motion` support.
 - **Search- and share-friendly.** Canonical URLs, schema.org `Person` and `BlogPosting` data, and share images generated at build time for each language and each blog post.
 
@@ -46,22 +45,24 @@ Check it yourself on [securityheaders.com](https://securityheaders.com/?q=www.ab
 
 ## Tech stack
 
-[Astro 7](https://astro.build) (static output) · [Tailwind CSS 4](https://tailwindcss.com) · TypeScript · [Fontsource](https://fontsource.org) (Instrument Serif, Instrument Sans, IBM Plex Mono) · [Vercel](https://vercel.com) · GitHub Actions
+[Astro 7](https://astro.build) (static output) · [Tailwind CSS 4](https://tailwindcss.com) · TypeScript · [Fontsource](https://fontsource.org) (Mona Sans, IBM Plex Mono) · [Vercel](https://vercel.com) · GitHub Actions
 
 ## Project structure
 
 ```text
 src/
 ├── data/cv.ts           # all CV content (TR + EN)
+├── data/salon.ts        # screens and camera positions of the opening scene
 ├── content/posts/       # blog posts: tr/*.md and en/*.md
 ├── i18n/ui.ts           # interface strings
-├── components/          # page sections (Hero, Experience, Skills, ...)
+├── components/          # page sections (Hero, About, Projects, ...)
 ├── layouts/Base.astro   # <head>: meta tags, fonts, structured data
-├── lib/                 # post, navigation and RSS helpers
+├── scripts/             # the scene (WebGL2) and the opening animation
+├── lib/                 # project order and screenshots, posts, share images, RSS
 ├── pages/               # / (tr), /en/, /yazilar/, /en/writing/, RSS, 404
 └── styles/global.css    # design tokens, prose, code theme, print styles
 public/
-├── site.js              # theme toggle — the only script on the site
+├── site.js              # menu, print and opening helpers
 └── .well-known/security.txt
 scripts/check-csp.mjs    # CI guard for the Content Security Policy
 vercel.json              # security headers and caching
@@ -81,7 +82,7 @@ npm run check:csp   # make sure the build works under the strict CSP
 
 ## Updating the CV
 
-Edit [`src/data/cv.ts`](src/data/cv.ts). Each text field is either a plain string (the same in both languages) or a `{ tr, en }` pair. Adding an entry to `projects` makes the Projects section appear automatically.
+Edit [`src/data/cv.ts`](src/data/cv.ts). Each text field is either a plain string (the same in both languages) or a `{ tr, en }` pair. A new entry in `projects` shows up on its own in the open-source list; to show it large, add its screenshot to [`src/lib/showcase.ts`](src/lib/showcase.ts).
 
 ## Writing a post
 

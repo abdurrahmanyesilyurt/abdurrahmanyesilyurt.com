@@ -11,18 +11,11 @@ interface Props {
 
 const { lang, posts } = Astro.props;
 const s = ui[lang];
+const latest = posts.slice(0, 3);
 ---
 
 <!-- Yazı listesi basılı CV'nin parçası değil -->
-<div class="print:hidden">
-  <Section id={s.sections.writing.id} title={s.sections.writing.label}>
-    <PostList posts={posts.slice(0, 3)} lang={lang} />
-    <a
-      href={s.blogPath}
-      class="group mt-8 inline-flex items-center gap-2 rounded-full border border-rule px-5 py-3 text-sm transition-colors hover:border-ink"
-    >
-      {s.blog.allPosts}
-      <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
-    </a>
-  </Section>
-</div>
+<Section id={s.sections.writing.id} title={s.sections.writing.label} class="no-print">
+  <PostList posts={latest} lang={lang} />
+  {posts.length > latest.length && <p class="mt-6 font-medium"><a href={s.blogPath}>{s.blog.allPosts}</a></p>}
+</Section>

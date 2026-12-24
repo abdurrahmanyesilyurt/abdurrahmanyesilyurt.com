@@ -28,24 +28,29 @@ const rssHref = `${lang === 'tr' ? '' : '/en'}/rss.xml`;
 >
   <a href="#main" class="skip-link">{s.skipToContent}</a>
   <Header lang={lang} nav={siteNav(lang)} homeHref={homePath(lang)} langHrefs={blogPaths} />
-  <main id="main" class="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-12">
-    <section class="grid gap-x-10 gap-y-10 py-16 sm:py-24 lg:grid-cols-12">
-      <header class="lg:col-span-3">
-        <div class="lg:sticky lg:top-28">
-          <h1 class="font-serif text-5xl leading-none sm:text-6xl">{s.sections.writing.label}</h1>
-          <p class="mt-4 leading-relaxed text-ink-2">{s.blog.intro}</p>
-          <a
-            href={rssHref}
-            class="mt-5 inline-block font-mono text-[12px] print:text-[11px] tracking-[0.12em] text-ink-2 uppercase underline decoration-ink-3 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
-          >
-            {s.blog.rss}
-          </a>
-        </div>
-      </header>
-      <div class="lg:col-span-9">
-        <PostList posts={posts} lang={lang} headingLevel="h2" />
-      </div>
-    </section>
+  <main id="main" class="page">
+    <h1>{s.sections.writing.label}</h1>
+    <p class="intro">{s.blog.intro} <a href={rssHref}>{s.blog.rss}</a></p>
+    <PostList posts={posts} lang={lang} headingLevel="h2" />
   </main>
   <Footer lang={lang} />
 </Base>
+
+<style>
+  main {
+    min-height: 60svh;
+    padding-top: clamp(110px, 12vw, 190px);
+  }
+
+  h1 {
+    font-size: clamp(56px, 13vw, 236px);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+
+  .intro {
+    margin: 22px 0 clamp(48px, 6vw, 84px);
+    color: var(--ink-2);
+    font-size: 20px;
+  }
+</style>

@@ -60,69 +60,112 @@ const jsonLd = {
     homeHref={homePath(lang)}
     langHrefs={{ [otherLang]: translation ? postUrl(translation) : ui[otherLang].blogPath }}
   />
-  <main id="main" class="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-12">
-    <article class="mx-auto max-w-[44rem] py-14 sm:py-20">
-      <a
-        href={s.blogPath}
-        class="font-mono text-[12px] print:text-[11px] tracking-[0.14em] text-ink-2 uppercase transition-colors hover:text-ink print:hidden"
-      >
-        ← {s.blog.back}
-      </a>
+  <main id="main" class="page">
+    <article>
+      <header>
+        <h1>{title}</h1>
+        <p class="description">{description}</p>
+        <p class="meta">
+          <time datetime={date.toISOString().slice(0, 10)}>{formatPostDate(date, lang)}</time>{
+            updated && (
+              <>
+                {', '}
+                {s.blog.updated.toLocaleLowerCase(lang)} <time datetime={updated.toISOString().slice(0, 10)}>{formatPostDate(updated, lang)}</time>
+              </>
+            )
+          }, {s.blog.readingTime(readingMinutes(post))}
+          {tags.length > 0 && <><br />{tags.join(', ')}</>}
+        </p>
+      </header>
 
-      <p class="mt-10 font-mono text-xs tracking-[0.1em] text-ink-2 uppercase">
-        <time datetime={date.toISOString().slice(0, 10)}>{formatPostDate(date, lang)}</time>
-        {
-          updated && (
-            <>
-              {' · '}
-              {s.blog.updated} <time datetime={updated.toISOString().slice(0, 10)}>{formatPostDate(updated, lang)}</time>
-            </>
-          )
-        }
-        {' · '}
-        {s.blog.readingTime(readingMinutes(post))}
-      </p>
-
-      <h1 class="mt-4 font-serif text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] tracking-[-0.015em] text-balance">
-        {title}
-      </h1>
-      <p class="mt-6 text-xl leading-relaxed text-pretty text-ink-2">{description}</p>
-
-      {
-        tags.length > 0 && (
-          <ul class="mt-6 flex flex-wrap gap-2 font-mono text-[12px] print:text-[11px] tracking-[0.1em] text-ink-2 uppercase">
-            {tags.map((tag) => (
-              <li class="rounded-full border border-rule px-3 py-1">#{tag}</li>
-            ))}
-          </ul>
-        )
-      }
-
-      <div class="prose prose-cv mt-12 max-w-none border-t border-rule pt-10">
+      <div class="prose prose-cv">
         <Content />
       </div>
 
-      <footer class="mt-16 flex flex-wrap items-start justify-between gap-6 border-t border-rule pt-8">
-        <div class="max-w-md">
-          <a href={homePath(lang)} class="font-serif text-2xl leading-none transition-colors hover:text-accent">
-            {cv.name}<span class="text-accent">.</span>
-          </a>
-          <p class="mt-2 text-sm leading-relaxed text-ink-2">{s.blog.aboutAuthor}</p>
-        </div>
-        {
-          translation && (
-            <a
-              href={postUrl(translation)}
-              hreflang={otherLang}
-              lang={otherLang}
-              class="inline-flex items-center gap-2 rounded-full border border-rule px-4 py-2 text-sm transition-colors hover:border-ink print:hidden"
-            >
-              {s.blog.otherLanguage} <span aria-hidden="true">→</span>
-            </a>
-          )
-        }
+      <footer>
+        <p>
+          <a href={homePath(lang)}>{cv.name}</a>. {s.blog.aboutAuthor}
+        </p>
+        <p class="more no-print">
+          <a href={s.blogPath}>{s.blog.allPosts}</a>
+          {
+            translation && (
+              <a href={postUrl(translation)} hreflang={otherLang} lang={otherLang}>
+                {s.blog.otherLanguage}
+              </a>
+            )
+          }
+        </p>
       </footer>
     </article>
   </main>
   <Footer lang={lang} />
 </Base>
+
+<style>
+  main {
+    padding-top: clamp(110px, 12vw, 190px);
+  }
+
+  h1 {
+    max-width: 14em;
+    font-size: clamp(42px, 7vw, 124px);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .description {
+    margin-top: clamp(20px, 2.6vw, 34px);
+    max-width: 32em;
+    font-size: clamp(21px, 2vw, 32px);
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+
+  .meta {
+    margin-top: 20px;
+    color: var(--ink-2);
+    font-size: 16px;
+  }
+
+  .prose {
+    margin-top: clamp(40px, 5vw, 68px);
+    max-width: 44rem;
+  }
+
+  footer {
+    max-width: 44rem;
+    margin-top: 64px;
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+  }
+
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin-top: 16px;
+    font-weight: 500;
+  }
+
+  @media print {
+    h1 {
+      font-size: 24pt;
+    }
+
+    .description {
+      font-size: 12pt;
+    }
+
+    .prose {
+      margin-top: 6mm;
+      max-width: none;
+      font-size: 10pt;
+    }
+
+    .prose :global(pre) {
+      white-space: pre-wrap;
+    }
+  }
+</style>

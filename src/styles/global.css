@@ -1,79 +1,64 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@theme inline {
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-ink-3: var(--ink-3);
-  --color-rule: var(--rule);
-  --color-accent: var(--accent);
-  --color-pop: var(--pop);
-  --color-paper-2: var(--paper-2);
-}
-
+/*
+ * Tasarım fikri: karanlık bir salon. Işık yalnızca canlı ürünlerin ekranlarından gelir; kaydırınca bir
+ * ekranın içinden geçip aydınlık Hakkımda bölümüne çıkılır, sonra yeniden salona dönülür.
+ *
+ * Burada yalnızca ortak parçalar var (renk, yazı, sayfa ızgarası, link, baskı). Her bileşenin kendi
+ * stili kendi .astro dosyasındaki <style> bloğunda; Astro onları da harici dosyaya koyar (CSP uyumlu).
+ */
 @theme {
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-sans: "Mona Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
 
 /*
- * Renkler: koyu öncelikli tema (gece mavisi zemin), canlı bir renk ailesi ve parlayan vurgular.
- * Varsayılan koyu; tema düğmesi data-theme="light" ile açık temaya geçirir. Baskı her zaman açıktır.
- *
- * --hue-1…6: kart tonları, kısaltmalar ve ışımalar bunlardan türetilir (.tile-tint).
- * --accent:  ana vurgu (linkler, ana düğme); iki temada da küçük yazıda en az 4.5:1 kontrast.
- * --pop:     ikinci vurgu (noktalar, çizgiler, ışıma); yalnızca süs ve büyük öğeler için.
+ * Salon karanlıktır, sitenin açık teması yok. [data-light] taşıyan bölüm aydınlıktır; zemini portrenin
+ * zeminiyle aynı renktir (sahnedeki LIGHT ile de aynı kalmalı: src/scripts/salon.ts). Baskı beyazdır.
  */
 :root {
   color-scheme: dark;
-  --paper: light-dark(#ffffff, #07080d);
-  --paper-2: light-dark(#f4f5f9, #0d0f17);
-  --ink: light-dark(#0b0b10, #eef0f6);
-  --ink-2: light-dark(#4a4a55, #a3a7b7);
-  --ink-3: light-dark(#646473, #858a9b);
-  --rule: light-dark(#e4e4ec, #1c1f2c);
+  --light: #cbbfb5;
+  --ground: #050505;
+  --ink: #ecebe8;
+  --ink-2: #a9a7a3;
+  --line: #2c2b29;
 
-  --hue-1: light-dark(#2d5bff, #7c9bff);
-  --hue-2: light-dark(#ff5d3a, #ff8466);
-  --hue-3: light-dark(#ffb800, #ffcf4d);
-  --hue-4: light-dark(#7a5cff, #a48fff);
-  --hue-5: light-dark(#0fb886, #3ddba6);
-  --hue-6: light-dark(#f0468c, #ff74aa);
-
-  --accent: var(--hue-1);
-  --pop: var(--hue-6);
-
-  /* Arayüz hareketlerinin ortak eğrisi: hızlı başlar, yumuşak oturur */
-  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
-
-  /* Koyu temada açık gri fotoğraf zemini (3D sahne yüklenmeden görünen portre) parlamasın diye tül */
-  --photo-veil: light-dark(rgb(13 13 18 / 0), rgb(13 13 18 / 0.18));
-
-  /* Blog kod blokları (Prism) */
-  --code-bg: light-dark(#f2f2f7, #11131d);
-  --code-comment: light-dark(#77736a, #7b786f);
-  --code-keyword: light-dark(#8a3ffc, #c9a7ff);
-  --code-string: light-dark(#11704a, #7fe0ae);
-  --code-number: light-dark(#9a4a07, #f5b26b);
-  --code-function: light-dark(#1d5fd1, #8cb8ff);
+  --page-pad: clamp(20px, 2.8vw, 48px);
+  --gap: clamp(24px, 5vw, 96px);
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
+[data-light] {
+  --ground: var(--light);
+  --ink: #13110f;
+  --ink-2: #403933;
+  --line: #a3978c;
 }
 
 @layer base {
   html {
+    background: var(--ground);
     -webkit-text-size-adjust: 100%;
-    -webkit-tap-highlight-color: transparent;
-    /* Sabit başlık (h-16) odaklanan ya da linkle gidilen öğeyi örtmesin */
+    /* Üst çubuk, linkle gidilen ya da odaklanan öğeyi örtmesin */
     scroll-padding-top: 5rem;
+  }
+
+  body {
+    color: var(--ink);
+    font: 400 18px/1.55 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 560;
+    font-stretch: 88%;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
 
   a,
@@ -82,306 +67,144 @@
     touch-action: manipulation;
   }
 
-  body {
-    background-color: var(--paper);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    /* Tam genişlik ışımalar yatay kaydırma çubuğu açmasın (clip, sticky başlığı bozmaz) */
-    overflow-x: clip;
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.26em;
   }
 
-  ::selection {
-    background-color: var(--accent);
-    color: var(--paper);
+  a:hover {
+    text-decoration-thickness: 2px;
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-    border-radius: 2px;
+    outline: 2px solid var(--ink);
+    outline-offset: 5px;
   }
-}
 
-/* Çok hafif doku: beyaz zemini griye çekmeyecek kadar */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/*
- * Parlayan, eğilen kart. src/scripts/glow-cards.ts imlecin kart içindeki yerini (--mx/--my) ve eğimi
- * (style.transform) yazar; kenar ışığı ve içteki spot ışığı imleci izler. Arka plan katmanları:
- * spot ışığı + kart zemini (padding-box), kenar ışığı + kenar rengi (border-box).
- * --mx/--my kalıtılmaz: imleç her kıpırdadığında kartın içindeki tüm öğeler yeniden hesaplanmasın.
- * Dururken transform yok; kartlar boşuna ayrı GPU katmanı olmasın.
- * components katmanında: Tailwind'in print:/hover: sınıfları bunu ezebilsin.
- */
-@property --glow-a {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
-@property --mx {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 50%;
-}
-
-@property --my {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 50%;
+  ::selection {
+    background: var(--light);
+    color: #13110f;
+  }
 }
 
 @layer components {
-  .glow-card {
-    --card-bg: var(--paper-2);
-    --card-line: var(--rule);
-    --glow: var(--accent);
-    border: 1px solid transparent;
-    background:
-      radial-gradient(26rem circle at var(--mx) var(--my), color-mix(in oklab, var(--glow) calc(var(--glow-a) * 14%), transparent), transparent 65%) padding-box,
-      linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
-      radial-gradient(14rem circle at var(--mx) var(--my), color-mix(in oklab, var(--glow) calc(var(--glow-a) * 100%), transparent), transparent 70%) border-box,
-      linear-gradient(var(--card-line), var(--card-line)) border-box;
-    transition:
-      --glow-a 0.25s ease,
-      transform 0.3s var(--ease-ui);
+  .page {
+    max-width: 1680px;
+    margin-inline: auto;
+    padding-inline: var(--page-pad);
   }
 
-  /* Yalnızca gerçek fare: dokunmatikte dokunulan kartta ışık takılı kalmasın */
-  @media (hover: hover) and (pointer: fine) {
-    .glow-card:hover {
-      --glow-a: 1;
+  .section {
+    margin-top: clamp(110px, 13vw, 220px);
+  }
+
+  .section-title {
+    margin-bottom: clamp(32px, 5vw, 84px);
+    font-size: clamp(50px, 9vw, 164px);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  .entry-title {
+    font-size: clamp(26px, 2.6vw, 42px);
+    line-height: 1.1;
+  }
+
+  /* Kenar sütunu solda, içerik sağda: deneyim, eğitim ve yazı satırları */
+  .row {
+    display: grid;
+    gap: 14px var(--gap);
+    border-top: 1px solid var(--line);
+    padding-block: clamp(26px, 2.8vw, 44px);
+  }
+
+  .row-aside {
+    color: var(--ink-2);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .row-sub {
+    margin-top: 6px;
+    font-size: 20px;
+  }
+
+  @media (min-width: 860px) {
+    .row {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+
+    /* Kenar yazısının ilk satırı büyük başlığın satırına otursun */
+    .row-aside {
+      padding-top: 0.5em;
     }
   }
 
-  .glow-card[open] {
-    --card-line: color-mix(in oklab, var(--glow) 50%, var(--paper));
+  .plain-link {
+    text-decoration-line: none;
   }
 
-  /*
-   * Renkli kart: --tile (bir --hue-N). Koyu temada renk kenarda ve ışımada kalır (koyu zemine fazla
-   * karışınca bulanık kahverengi tonlar çıkıyor); açık temada zemin de hafifçe boyanır.
-   */
-  .tile-tint {
-    --tile-bg: color-mix(in oklab, var(--tile) 6%, var(--paper-2));
-    --card-bg: var(--tile-bg);
-    --card-line: color-mix(in oklab, var(--tile) 32%, var(--paper));
-    --glow: var(--tile);
-  }
-
-  :root[data-theme="light"] .tile-tint {
-    --tile-bg: color-mix(in oklab, var(--tile) 14%, var(--paper));
-  }
-
-  /* Hero arkasındaki ışımalar ve ince ızgara; body'deki overflow-x: clip taşmayı keser */
-  .hero-backdrop {
-    left: 50%;
-    width: 100vw;
-    translate: -50% 0;
-    background:
-      radial-gradient(38rem 28rem at 72% 42%, color-mix(in oklab, var(--hue-1) 26%, transparent), transparent 70%),
-      radial-gradient(26rem 22rem at 88% 72%, color-mix(in oklab, var(--hue-6) 20%, transparent), transparent 70%),
-      radial-gradient(30rem 24rem at 18% 12%, color-mix(in oklab, var(--hue-4) 16%, transparent), transparent 70%);
-  }
-
-  .hero-backdrop::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / 56px 56px,
-      linear-gradient(to bottom, var(--rule) 1px, transparent 1px) 0 0 / 56px 56px;
-    mask-image: radial-gradient(ellipse 60% 55% at 65% 45%, #000 15%, transparent 75%);
-    opacity: 0.55;
-  }
-
-  /* Fizikli logo havuzu: fizik başlayınca logolar kutuya göre konumlanır, konumu JS yazar */
-  .tech-pool.is-live .pool-item {
-    position: absolute;
-    top: 0;
-    left: 0;
-    cursor: grab;
-    touch-action: none;
-  }
-
-  /* Telefonda logonun üstüne denk gelen dikey kaydırma sayfayı kaydırsın, logoyu tutmasın */
-  @media (pointer: coarse) {
-    .tech-pool.is-live .pool-item {
-      touch-action: pan-y;
-    }
-  }
-
-  .tech-pool.is-live .pool-item.is-dragging {
-    cursor: grabbing;
-  }
-
-  /*
-   * Hero portresi: 3D sahne hazır olunca küçülüp (--fds) masadaki çerçeveye doğru (--fdx/--fdy)
-   * çekilir ve kaybolur. Portre modunda, kameraya uçan 3D çerçevenin boyutundan büyüyerek öne gelir.
-   */
-  [data-hero-stage].is-ready .hero-portrait {
-    opacity: 0;
-    translate: var(--fdx, -28%) var(--fdy, 0px);
-    scale: var(--fds, 0.16);
-    pointer-events: none;
-  }
-
-  [data-hero-stage].is-ready.is-portrait .hero-portrait {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-    pointer-events: auto;
-    cursor: zoom-out;
-  }
-
-  /* 3D sahnenin kenarları yumuşakça kaybolsun; tuval sınırında nesneler kesik görünmesin */
-  .hero-canvas {
-    mask-image: radial-gradient(ellipse 58% 56% at 50% 50%, #000 62%, transparent 100%);
-  }
-
-  /*
-   * Soyadındaki mavi → mor → pembe geçiş. background-clip: text yalnızca kutunun içini boyar; "ş"
-   * çengeli ve "y" kuyruğu satır kutusunun altına taştığı için alttan (ve italik eğim için sağdan)
-   * pay verilir, eksi margin satır aralığını değiştirmez.
-   */
-  .text-gradient {
-    background-image: linear-gradient(100deg, var(--hue-1), var(--hue-4) 48%, var(--hue-6));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    padding: 0 0.1em 0.28em 0;
-    margin-bottom: -0.28em;
+  .plain-link:hover {
+    text-decoration-line: underline;
   }
 }
 
 .skip-link {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
+  position: fixed;
+  top: 0;
+  left: 0;
   z-index: 70;
-  transform: translateY(-200%);
-  border-radius: 9999px;
+  translate: 0 -110%;
   background: var(--ink);
-  color: var(--paper);
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
+  color: var(--ground);
+  padding: 0.75rem 1.25rem;
 }
 
 .skip-link:focus {
-  transform: none;
-}
-
-/*
- * Kapanıp açılan ana bölümler (Section.astro + public/site.js). İçerik 1fr ↔ 0fr satır yüksekliğiyle
- * kayarak kapanır; kapalıyken bölüm yalnızca başlık kadar yer kaplar.
- */
-.section-body {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-
-.section-body-inner {
-  min-height: 0;
-}
-
-[data-section].is-collapsed {
-  row-gap: 0;
-  padding-block: 2rem;
-}
-
-[data-section].is-collapsed .section-body {
-  grid-template-rows: 0fr;
-  opacity: 0;
-}
-
-[data-section].is-collapsed .section-body-inner,
-[data-section].is-animating .section-body-inner {
-  overflow: hidden;
+  translate: 0 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-section] {
-    transition:
-      padding-block 0.3s var(--ease-ui),
-      row-gap 0.3s var(--ease-ui);
-  }
-
-  .section-body {
-    transition:
-      grid-template-rows 0.3s var(--ease-ui),
-      opacity 0.2s ease;
-  }
-
-  /* Kapanış açılıştan hızlı */
-  [data-section].is-collapsed {
-    transition-duration: 0.22s;
-  }
-
-  [data-section].is-collapsed .section-body {
-    transition-duration: 0.22s, 0.15s;
+  html {
+    scroll-behavior: smooth;
   }
 }
 
-/* Telefon/tablet bölüm menüsü (Header.astro): panel açılırken hafifçe aşağı süzülür, kapanış anında */
-@media (prefers-reduced-motion: no-preference) {
-  details[open] > .menu-panel {
-    animation: menu-in 0.2s var(--ease-ui);
-  }
-}
-
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    translate: 0 -6px;
-  }
-}
-
-/* Blog yazıları: Tailwind Typography renkleri sitenin tonlarına bağlanır */
+/* Blog yazıları: Tailwind Typography sitenin renklerine ve yazı tipine bağlanır */
 .prose-cv {
-  --tw-prose-body: var(--ink-2);
+  --code: #171615;
+  --tw-prose-body: var(--ink);
   --tw-prose-headings: var(--ink);
-  --tw-prose-lead: var(--ink-2);
-  --tw-prose-links: var(--accent);
+  --tw-prose-lead: var(--ink);
+  --tw-prose-links: var(--ink);
   --tw-prose-bold: var(--ink);
-  --tw-prose-counters: var(--ink-3);
-  --tw-prose-bullets: var(--ink-3);
-  --tw-prose-hr: var(--rule);
+  --tw-prose-counters: var(--ink-2);
+  --tw-prose-bullets: var(--ink-2);
+  --tw-prose-hr: var(--line);
   --tw-prose-quotes: var(--ink);
-  --tw-prose-quote-borders: var(--accent);
-  --tw-prose-captions: var(--ink-3);
+  --tw-prose-quote-borders: var(--ink-2);
+  --tw-prose-captions: var(--ink-2);
   --tw-prose-code: var(--ink);
   --tw-prose-pre-code: var(--ink);
-  --tw-prose-pre-bg: var(--code-bg);
-  --tw-prose-th-borders: var(--rule);
-  --tw-prose-td-borders: var(--rule);
-  font-size: 1.0625rem;
-  line-height: 1.75;
+  --tw-prose-pre-bg: transparent;
+  --tw-prose-th-borders: var(--ink-2);
+  --tw-prose-td-borders: var(--line);
+  font-size: 18px;
+  line-height: 1.65;
 }
 
 .prose-cv :where(h2, h3) {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-weight: 560;
+  line-height: 1.12;
 }
 
 .prose-cv :where(h2) {
-  font-size: 2em;
-  line-height: 1.1;
+  font-size: 1.75em;
 }
 
 .prose-cv :where(a) {
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  font-weight: 500;
 }
 
 .prose-cv :where(code):not(:where(pre *))::before,
@@ -390,21 +213,21 @@ body::before {
 }
 
 .prose-cv :where(code):not(:where(pre *)) {
-  border-radius: 0.3em;
-  background-color: var(--code-bg);
-  padding: 0.15em 0.35em;
-  font-size: 0.875em;
-  font-weight: 500;
+  background: var(--code);
+  padding: 0.1em 0.3em;
+  font-size: 0.86em;
+  font-weight: 400;
+  overflow-wrap: anywhere;
 }
 
-/* Başlık içindeki kod başlığı ezmesin */
 .prose-cv :where(h2, h3) :where(code) {
-  font-size: 0.7em;
+  font-size: 0.78em;
 }
 
 .prose-cv :where(pre) {
-  border: 1px solid var(--rule);
-  border-radius: 0.75rem;
+  border-radius: 0;
+  background: var(--code);
+  padding: 1.1em 1.25em;
   font-size: 0.8125rem;
   line-height: 1.7;
 }
@@ -413,7 +236,7 @@ body::before {
 .token.prolog,
 .token.doctype,
 .token.cdata {
-  color: var(--code-comment);
+  color: var(--ink-2);
   font-style: italic;
 }
 
@@ -424,25 +247,7 @@ body::before {
 
 .token.keyword,
 .token.atrule,
-.token.important {
-  color: var(--code-keyword);
-}
-
-.token.string,
-.token.char,
-.token.attr-value,
-.token.regex,
-.token.url {
-  color: var(--code-string);
-}
-
-.token.number,
-.token.boolean,
-.token.constant,
-.token.symbol {
-  color: var(--code-number);
-}
-
+.token.important,
 .token.function,
 .token.class-name,
 .token.builtin,
@@ -450,147 +255,40 @@ body::before {
 .token.tag,
 .token.selector,
 .token.attr-name {
-  color: var(--code-function);
+  color: #d9c3ae;
 }
 
-/* Açılır deneyim kartları: destekleyen tarayıcılarda yükseklik animasyonlu açılır */
-@media (prefers-reduced-motion: no-preference) {
-  @supports selector(::details-content) {
-    details[data-expandable] {
-      interpolate-size: allow-keywords;
-    }
-
-    details[data-expandable]::details-content {
-      block-size: 0;
-      overflow-y: clip;
-      transition:
-        block-size 0.18s var(--ease-ui),
-        content-visibility 0.18s allow-discrete;
-    }
-
-    details[data-expandable][open]::details-content {
-      block-size: auto;
-      transition-duration: 0.25s;
-    }
-
-    /* "Tümünü aç / kapat": onlarca kart aynı anda uzayıp sayfayı kaydırmasın, anında açılsın */
-    [data-instant] details[data-expandable]::details-content {
-      transition: none;
-    }
-  }
+/* Ctrl+P → "PDF olarak kaydet" ile temiz bir CV çıkar: sahne, ekran görüntüleri ve blog basılmaz */
+.print-only {
+  display: none;
 }
 
-/* Hero'daki isim satırları alttan kayarak gelir; alt pay, aşağı sarkan harfler (ş, y) kesilmesin diye */
-.hero-line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.3em;
-  margin-bottom: -0.3em;
-}
-
-.hero-line > span {
-  display: inline-block;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  /* Açılış: isim, ardından satırlar; hepsi ~1.1 saniyede yerinde */
-  .hero-line > span {
-    animation: slide-up 0.8s cubic-bezier(0.19, 1, 0.22, 1) both;
-    animation-delay: var(--d, 0ms);
-  }
-
-  .reveal {
-    animation: rise 0.6s var(--ease-ui) both;
-    animation-delay: calc(var(--i, 0) * 60ms + 150ms);
-  }
-
-  /* Portre ile 3D masa arasındaki geçiş (açılışta portre masadaki çerçeveye çekilir) */
-  .hero-portrait {
-    transition:
-      opacity 0.45s ease,
-      translate 0.9s cubic-bezier(0.19, 1, 0.22, 1),
-      scale 0.9s cubic-bezier(0.19, 1, 0.22, 1);
-  }
-
-  /* Portre modu: 3D çerçeve kameraya varınca net portre hızlıca öne gelir; dönüş daha da hızlı */
-  [data-hero-stage].is-portrait .hero-portrait {
-    transition:
-      opacity 0.2s ease,
-      translate 0.3s var(--ease-ui),
-      scale 0.3s var(--ease-ui);
-  }
-
-  [data-hero-stage].has-opened:not(.is-portrait) .hero-portrait {
-    transition-duration: 0.15s, 0.25s, 0.25s;
-  }
-
-  /* Hero portresi (3D sahne yüklenene kadar görünen yedek) alttan yukarı açılır */
-  .portrait-unveil {
-    animation: unveil 0.8s var(--ease-ui) 0.2s both;
-  }
-
-  @supports (animation-timeline: view()) {
-    .scroll-reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      /* Uzun deneyim kartları da en geç 160px kaydırmada tam görünür olsun */
-      animation-range: entry 0% entry min(60%, 160px);
-    }
-  }
-}
-
-/* Hareketi azalt: portre yer değiştirmez ama yine de yumuşakça belirip kaybolur */
-@media (prefers-reduced-motion: reduce) {
-  .hero-portrait {
-    transition: opacity 0.2s ease;
-  }
-}
-
-@keyframes slide-up {
-  from {
-    transform: translateY(105%);
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-}
-
-@keyframes unveil {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-/* Ctrl+P → "PDF olarak kaydet" ile temiz, tek renk bir CV çıkar */
 @media print {
   @page {
     size: A4;
     margin: 14mm 15mm;
   }
 
-  :root,
-  :root[data-theme] {
-    color-scheme: light !important;
-    --paper: #fff !important;
-    --ink: #111 !important;
-    --ink-2: #444 !important;
-    --ink-3: #777 !important;
-    --rule: #d4d4d4 !important;
+  :root {
+    color-scheme: light;
+    --ground: #fff;
+    --ink: #13110f;
+    --ink-2: #4d4843;
+    --line: #b9b2aa;
+    --gap: 8mm;
+  }
+
+  .prose-cv {
+    --code: #f1eeea;
   }
 
   html {
     font-size: 12px;
+  }
+
+  body {
+    font-size: 9.4pt;
+    line-height: 1.42;
   }
 
   *,
@@ -602,38 +300,77 @@ body::before {
     -webkit-print-color-adjust: exact;
   }
 
-  body::before {
-    display: none;
+  a {
+    text-decoration: none;
   }
 
-  .print-break-avoid {
+  .skip-link,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: revert;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .section {
+    margin-top: 6.5mm;
+  }
+
+  .section-title {
+    margin-bottom: 3mm;
+    padding-bottom: 1.2mm;
+    border-bottom: 1pt solid var(--ink);
+    font-size: 17pt;
+    letter-spacing: -0.02em;
+    break-after: avoid;
+  }
+
+  .entry-title {
+    font-size: 11.5pt;
+    break-after: avoid;
+  }
+
+  .row {
+    grid-template-columns: 34mm minmax(0, 1fr);
+    gap: 0 6mm;
+    border: 0;
+    padding: 0;
+  }
+
+  .row + .row {
+    margin-top: 4mm;
+  }
+
+  .row-aside {
+    padding-top: 0.6mm;
+    font-size: 8.4pt;
+  }
+
+  .row-sub {
+    margin-top: 0.4mm;
+    font-size: inherit;
+    font-weight: 600;
+  }
+
+  .keep-together {
     break-inside: avoid;
   }
 
-  /* Kapatılmış bölümler de basılsın (site.js "beforeprint"te zaten açar; bu yedek) */
-  [data-section].is-collapsed {
-    padding-block: 0.75rem !important;
-  }
-
-  [data-section].is-collapsed .section-body {
-    grid-template-rows: 1fr !important;
-    opacity: 1 !important;
-  }
-
-  .section-body-inner {
-    overflow: visible !important;
-  }
-
-  /* Efekt kartları kâğıtta düz kalsın */
-  .glow-card {
-    transform: none !important;
-    background: none !important;
-  }
-
-  /* Kapalı kartların içeriği de basılsın (site.js "beforeprint"te zaten açar; bu yedek) */
+  /* Kapalı ayrıntılar da basılsın (site.js "beforeprint"te zaten açar; bu yedek) */
   details[data-expandable]::details-content {
     content-visibility: visible;
     block-size: auto;
-    transition: none !important;
+  }
+}
+
+@media print {
+  .token[class] {
+    color: var(--ink);
   }
 }

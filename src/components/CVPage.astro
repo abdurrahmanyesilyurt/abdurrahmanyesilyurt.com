@@ -3,6 +3,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
+import About from './About.astro';
 import Experience from './Experience.astro';
 import Projects from './Projects.astro';
 import Skills from './Skills.astro';
@@ -22,8 +23,9 @@ const { lang } = Astro.props;
 const s = ui[lang];
 const posts = await getPosts(lang);
 
-// İçeriği boş olan bölümler hiç gösterilmez; numaralar buna göre sıralanır.
+// İçeriği boş olan bölümler hiç gösterilmez.
 const hasContent: Record<SectionKey, boolean> = {
+  about: true,
   experience: cv.experience.length > 0,
   projects: cv.projects.length > 0,
   skills: cv.skills.length > 0,
@@ -55,19 +57,36 @@ const jsonLd = {
 <Base lang={lang} title={s.meta.title} description={s.meta.description} alternates={alternates} jsonLd={jsonLd}>
   <a href="#main" class="skip-link">{s.skipToContent}</a>
   <Header lang={lang} nav={nav} />
-  <main id="main" class="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-12 print:max-w-none print:px-0">
+  <main id="main">
     <Hero lang={lang} />
-    {hasContent.experience && <Experience lang={lang} />}
+    <About lang={lang} />
+    <div class="page sections">
     {hasContent.projects && <Projects lang={lang} />}
+    {hasContent.experience && <Experience lang={lang} />}
     {hasContent.skills && <Skills lang={lang} />}
     {hasContent.education && <Education lang={lang} />}
     {hasContent.writing && <Writing lang={lang} posts={posts} />}
     <Contact lang={lang} />
+    </div>
   </main>
   <Footer lang={lang} />
 </Base>
 
-<script>
-  // Projeler ve Yetenekler'deki parlayan, eğilen kartlar
-  import '../scripts/glow-cards';
-</script>
+<style>
+  /* Ekranda projeler önde; basılı CV'de alışılmış sıra: önce deneyim */
+  @media print {
+    .sections {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sections > :global(.projects) {
+      order: 1;
+    }
+
+    .sections > :global(.skills),
+    .sections > :global(.education) {
+      order: 2;
+    }
+  }
+</style>

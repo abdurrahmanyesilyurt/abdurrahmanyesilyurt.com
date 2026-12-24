@@ -51,17 +51,17 @@ export interface Project {
   links?: ProjectLink[];
   /** QR kodun açacağı adres ve altındaki kısa yazı; boşsa QR gösterilmez */
   qr?: { url: string; label: Localized };
-  /** src/assets/projects altından import edilen ikon; yoksa addan kısaltma gösterilir ("SeatFlow" → "SF") */
+  /** src/assets/projects altından import edilen ikon. Şu anki tasarım göstermiyor; ekran görüntüleri src/lib/showcase.ts'te */
   icon?: ImageMetadata;
-  /** Öne çıkan proje: kartı yeşil çerçeveyle vurgulanır */
+  /** Öne çıkan proje. Şu anki tasarım kullanmıyor; sırayı ve boyu src/lib/showcase.ts belirliyor */
   featured?: boolean;
 }
 
 export interface SkillItem {
   label: Localized;
-  /** simple-icons kısa adı, örn. 'docker' (https://simpleicons.org); marka logosu gösterilir */
+  /** simple-icons kısa adı, örn. 'docker' (https://simpleicons.org). Şu anki tasarım logo göstermiyor */
   icon?: string;
-  /** Ana odak: yeşil çerçeveyle vurgulanır */
+  /** Ana odak: listede parlak yazılır */
   core?: boolean;
 }
 
@@ -96,14 +96,17 @@ export interface Language {
 export interface CV {
   name: string;
   title: Localized;
-  /** Hero'daki kısa tanıtım (bir-iki cümle); uzun özet hero'nun altında durur */
+  /** Kısa tanıtım (bir-iki cümle); şu anki tasarım göstermiyor, yerinde about.lead var */
   tagline: Localized;
+  /** Özet: baskıda ve arama motorlarının okuduğu veride; ekranda onun yerine "about" durur */
   summary: Localized;
+  /** Hakkımda bölümü: büyük giriş cümlesi, hikâye paragrafları ve neler yaptığım */
+  about: { lead: Localized; story: Localized<string[]>; work: { name: Localized; text: Localized }[] };
   location: Localized;
   focus: string[];
   openToWork: boolean;
   militaryService?: Localized;
-  /** Hero'daki portre (4:5 dikey, düz zemin). Boşsa hero fotoğrafsız düzene geçer; baskıda gösterilmez. */
+  /** Hakkımda bölümündeki portre (4:5 dikey). Zemini bölümün rengiyle (--light) birleşir, üstüne efekt konmaz; baskıda gösterilmez. */
   photo?: { src: ImageMetadata; alt: Localized };
   links: { email?: string; github?: string; linkedin?: string };
   experience: Experience[];
@@ -127,6 +130,56 @@ export const cv: CV = {
   summary: {
     tr: 'ASP.NET Core, NestJS ve PostgreSQL ile backend sistemler; Next.js ve React Native (Expo) ile web ve mobil istemciler geliştiren bir bilgisayar mühendisiyim. Farklı sektörlerden firmalar için geliştirdiğim ürünler web’de, App Store’da ve Google Play’de canlıda. Canlıda çalışan yapay zekâ özellikleri geliştiriyorum: EcoYazılım platformu için araç kullanan ve yazma işlemlerini kullanıcı onayıyla yapan bir LLM ajanı (Anthropic Claude) ve Claude API ile e-postalardan randevu, görev ve son tarih çıkaran kendi ürünüm Ecoasistan. Günlük geliştirmede Claude Code kullanır, ürettiği kodu inceleme ve testle doğrularım. API ve veritabanı tasarımından kimlik doğrulama, bulut dağıtımı ve CI/CD otomasyonuna kadar uçtan uca sorumluluk alırım.',
     en: 'Computer engineer building backend systems with ASP.NET Core, NestJS and PostgreSQL, and web and mobile clients with Next.js and React Native (Expo). Products I have built for companies across several industries are live on the web, the App Store and Google Play. I ship AI features to production: a tool-using LLM agent (Anthropic Claude) with user-approved writes inside the EcoYazılım platform, and Ecoasistan, my own product that uses the Claude API to extract appointments, tasks and deadlines from email. I use Claude Code every day and verify what it produces through review and tests. I take end-to-end ownership, from API and database design to authentication, cloud deployment and CI/CD automation.',
+  },
+  about: {
+    lead: {
+      tr: 'Kocaeli’de yaşayan bir bilgisayar mühendisiyim. Firmaların aklındaki işi alıp veritabanından mobil uygulamaya, sunucudan mağaza yayınına kadar kuruyorum.',
+      en: 'I’m a computer engineer living in Kocaeli, Türkiye. I take what a company has in mind and build all of it, from the database to the mobile app, from the server to the store release.',
+    },
+    story: {
+      tr: [
+        'Konya Teknik Üniversitesi’nde bilgisayar mühendisliği okudum, 2025’te mezun oldum. Çalışmaya okurken başladım: Konya’da MERLAB’da endüstriyel bir ölçüm sistemi için Bluetooth’la veri alan bir mobil uygulama yazdım, aynı yaz Kocaeli Büyükşehir Belediyesi’nde staj yaptım.',
+        'TOS Analytics’e stajyer olarak girdim, yarı zamanlı devam edip tam zamanlı backend geliştirici oldum. ASP.NET Core ve PostgreSQL’i kurumsal bir ekipte, kod incelemeleriyle orada pekiştirdim.',
+        'Haziran 2025’ten beri serbest çalışıyorum. Çevre danışmanlığından internet satışına, nakliye kooperatifinden taraftar derneğine kadar farklı işler için geliştirdiğim ya da ekibinde yer aldığım altı ürün bugün yayında. Biri, maillerden randevu ve görev çıkaran Ecoasistan, tamamen kendi ürünüm.',
+        'Son dönemde en çok yapay zekâ özellikleri üzerine çalışıyorum. EcoYazılım’ın içinde çalışan ajanım kullanıcıya sormadan veri yazmıyor. Kendi işimde de her gün Claude Code kullanıyor, ürettiği kodu inceleme ve testle doğruluyorum.',
+      ],
+      en: [
+        'I studied computer engineering at Konya Technical University and graduated in 2025. I started working while still a student: at MERLAB in Konya I wrote a mobile app that reads an industrial weighing system over Bluetooth, and that summer did an internship at the Kocaeli Metropolitan Municipality.',
+        'I joined TOS Analytics as an intern, stayed on part-time and became a full-time backend developer. That is where I got solid at ASP.NET Core and PostgreSQL, in an enterprise team with code reviews.',
+        'I have been freelancing since June 2025. Six products I built, alone or in a team, are live today, for businesses ranging from environmental consultancy and online sales to a freight cooperative and a supporters’ association. One of them, Ecoasistan, which finds appointments and tasks in your email, is entirely my own.',
+        'Lately I work mostly on AI features. The agent I built into EcoYazılım never writes data without asking the user. I use Claude Code every day in my own work too, and verify what it produces through review and tests.',
+      ],
+    },
+    work: [
+      {
+        name: 'Backend',
+        text: {
+          tr: 'ASP.NET Core ve NestJS ile API’ler, PostgreSQL şemaları, kimlik doğrulama, yetkilendirme ve anlık bildirimler.',
+          en: 'APIs with ASP.NET Core and NestJS, PostgreSQL schemas, authentication, permissions and real-time notifications.',
+        },
+      },
+      {
+        name: { tr: 'Web ve mobil', en: 'Web and mobile' },
+        text: {
+          tr: 'Next.js ile web siteleri ve paneller, React Native ile App Store ve Google Play’de yayında olan uygulamalar.',
+          en: 'Websites and dashboards with Next.js, and React Native apps that are live on the App Store and Google Play.',
+        },
+      },
+      {
+        name: { tr: 'Yapay zekâ', en: 'AI' },
+        text: {
+          tr: 'Claude ile araç kullanan ajanlar, metinden veri çıkarma ve kaynağını gösteren soru-cevap sistemleri.',
+          en: 'Tool-using agents with Claude, data extraction from text and question answering that shows its sources.',
+        },
+      },
+      {
+        name: { tr: 'Yayın ve sunucu', en: 'Servers and releases' },
+        text: {
+          tr: 'Docker, Nginx ve GitHub Actions ile test edilen, kendiliğinden yayına çıkan, hata olursa geri dönen kurulumlar.',
+          en: 'Docker, Nginx and GitHub Actions setups that test, deploy on their own and roll back when something fails.',
+        },
+      },
+    ],
   },
   location: 'Kocaeli, Türkiye',
   focus: ['.NET', 'PostgreSQL', 'Next.js', 'React Native', 'LLM Agents'],
@@ -444,7 +497,7 @@ export const cv: CV = {
     },
   ],
 
-  // İlk grup geniş kart olarak en üstte görünür. core: true olanlar "ana odak" olarak vurgulanır.
+  // core: true olanlar "ana odak", listede parlak, baskıda koyu yazılır.
   skills: [
     {
       name: 'Backend',

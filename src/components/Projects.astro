@@ -1,11 +1,9 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import Section from './Section.astro';
-import ExpandAll from './ExpandAll.astro';
-import ToggleIcon from './ToggleIcon.astro';
 import QrCode from './QrCode.astro';
-import { cv, displayUrl, t } from '../data/cv';
-import { solidTint } from '../lib/tints';
+import { displayUrl, t, type Project } from '../data/cv';
+import { listed, shown } from '../lib/showcase';
 import { ui, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -14,142 +12,358 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = ui[lang];
-const locale = lang === 'tr' ? 'tr-TR' : 'en-US';
 
-// İkonu olmayan projeler için kısaltma: "mevzuat-rag" → "MR", "SeatFlow" → "SF"
-const monogram = (name: string) =>
-  name
-    .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
-    .split(/[\s\-_.]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toLocaleUpperCase(locale))
-    .join('');
-
-// Projeler kapalı, küçük kartlar olarak listelenir; tıklanınca kart yerinde açılır.
-// Baskıda public/site.js hepsini açar. Kısaltmalar sırayla farklı renkte dolu bloklar olur.
-let monogramCount = 0;
-const projects = cv.projects.map((project) => ({
-  project,
-  monogram: project.icon ? undefined : monogram(project.name),
-  monogramTint: project.icon ? undefined : solidTint(monogramCount++),
-  platforms: project.platforms && project.platforms.length > 0 ? project.platforms.join(' + ') : undefined,
-  links: (project.links ?? []).map((link) => ({
+const linksOf = (project: Project) =>
+  (project.links ?? []).map((link) => ({
     href: link.url,
-    label: link.label ? t(link.label, lang) : s.projectLinks[link.type],
-    // Baskıda linkler tıklanamadığı için adresin kendisi yazılır. Şablonda "wrap-anywhere": uzun GitHub
-    // adresi bölünmezse dar kartta QR kodunu kart dışına iter.
+    label: link.label ? t(link.label, lang) : link.type === 'web' ? displayUrl(link.url) : s.projectLinks[link.type],
+    // Baskıda linkler tıklanamadığı için kaynak kodun adresi de yazılır
     printText: link.type === 'web' || link.type === 'source' ? displayUrl(link.url) : s.projectLinks[link.type],
-  })),
-}));
+  }));
+
+const items = [
+  ...shown.map(({ project, image, phone, wide }) => ({ project, image, phone, wide, first: false })),
+  ...listed.map((project, i) => ({ project, image: undefined, phone: undefined, wide: true, first: i === 0 })),
+];
+const shotAlt = (name: string) => (lang === 'tr' ? `${name} sitesinin ana sayfası` : `The ${name} home page`);
 ---
 
-<Section id={s.sections.projects.id} title={s.sections.projects.label}>
-  <ExpandAll slot="header-extra" lang={lang} />
-
-  <ul class="grid items-start gap-3 sm:grid-cols-2 print:grid-cols-2 print:gap-x-6 print:gap-y-0">
+<Section id={s.sections.projects.id} title={s.sections.projects.label} class="projects">
+  <div class="grid">
     {
-      projects.map(({ project, monogram, monogramTint, platforms, links }) => (
-        <li class="scroll-reveal print-break-avoid">
-          <details
-            data-expandable
-            class:list={[
-              'group glow-card rounded-2xl print:rounded-none print:border-0 print:border-b print:border-rule',
-              // Öne çıkan projeler, "ana odak" yetenekleri gibi vurgu rengi çerçeveyle işaretlenir
-              project.featured && '[--card-line:color-mix(in_oklab,var(--accent)_45%,var(--paper))]',
-            ]}
-          >
-            <summary class="group/summary grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-4 p-4 sm:p-5 [&::-webkit-details-marker]:hidden print:gap-x-3 print:px-0 print:py-2">
-              {project.icon ? (
-                <Image
-                  src={project.icon}
-                  alt=""
-                  width={96}
-                  height={96}
-                  class="col-start-1 row-span-2 row-start-1 size-12 rounded-xl ring-1 ring-rule print:size-8"
+      items.map(({ project, image, phone, wide, first }) => (
+        <>
+          {first && <h3 class="open no-print">{s.openSource}</h3>}
+          <article class:list={['project keep-together', wide && 'wide', !image && 'plain', phone && 'paired']}>
+            {image && (
+              <div class="shots no-print" data-switch>
+                <Picture
+                  src={image}
+                  alt={shotAlt(project.name)}
+                  formats={['avif', 'webp']}
+                  widths={[640, 1080, 1600, 2160]}
+                  sizes={phone ? '(min-width: 860px) 76vw, 100vw' : wide ? '100vw' : '(min-width: 860px) 47vw, 100vw'}
+                  quality={78}
                 />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  class:list={[
-                    'col-start-1 row-span-2 row-start-1 grid size-12 place-items-center rounded-xl bg-(--tile) font-mono text-sm font-medium tracking-wider text-paper print:size-8 print:text-[10px]',
-                    monogramTint,
-                  ]}
-                >
-                  {monogram}
-                </span>
-              )}
-              <h3 class="col-start-2 row-start-1 self-end font-serif text-2xl leading-tight transition-colors group-hover/summary:text-accent print:text-base">
-                {project.name}
-              </h3>
-              <span class="col-start-2 row-start-2 mt-0.5 self-start font-mono text-[12px] leading-snug tracking-[0.1em] text-ink-2 uppercase print:text-[8.5px]">
-                {t(project.category, lang)}
-                {platforms && (
-                  <>
-                    <span aria-hidden="true">{' · '}</span>
-                    {/* Marka adları: Türkçe büyük harf kuralı "iOS"u "İOS" yapmasın */}
-                    <span lang="en">{platforms}</span>
-                  </>
+                {phone && (
+                  <Picture
+                    src={phone}
+                    alt={lang === 'tr' ? `${project.name} telefonda` : `${project.name} on a phone`}
+                    formats={['avif', 'webp']}
+                    widths={[390, 780]}
+                    sizes="(min-width: 860px) 21vw, 40vw"
+                    quality={78}
+                    class="phone"
+                  />
                 )}
-              </span>
-              <ToggleIcon class="col-start-3 row-span-2 row-start-1" />
-            </summary>
+              </div>
+            )}
 
-            <div class="flex flex-col gap-4 px-4 pb-5 sm:px-5 sm:pb-6 print:gap-1.5 print:px-0 print:pb-3">
-              <p class="leading-relaxed text-ink-2 print:text-sm print:leading-snug">{t(project.description, lang)}</p>
+            <div class="head">
+              <h3 class="entry-title">{project.name}</h3>
+              <p class="kind">
+                {t(project.category, lang)}
+                {project.platforms && project.platforms.length > 0 && <span lang="en">, {project.platforms.join(', ')}</span>}
+              </p>
+            </div>
 
-              {project.role && (
-                <p class="text-[15px] leading-relaxed print:text-sm print:leading-snug">
-                  <span class="mr-2 font-mono text-[12px] tracking-[0.1em] text-ink-2 uppercase print:text-[9px]">{s.projectRole}</span>
-                  {t(project.role, lang)}
-                </p>
-              )}
-
-              <ul lang="en" class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[12px] tracking-[0.08em] text-ink-2 uppercase print:gap-x-2 print:gap-y-0 print:text-[9px]">
-                {project.tech.map((tech) => (
-                  <li>{tech}</li>
+            <div class="text">
+              <p>{t(project.description, lang)}</p>
+              <ul class="links no-print">
+                {linksOf(project).map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
                 ))}
               </ul>
-
-              {(links.length > 0 || project.qr) && (
-                <div class="flex items-end justify-between gap-4">
-                  {links.length > 0 && (
-                    <div class="flex flex-wrap gap-2 print:hidden">
-                      {links.map((link) => (
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener"
-                          class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-rule px-4 text-[13px] transition-[color,border-color,scale] duration-150 ease-(--ease-ui) hover:border-ink hover:text-accent active:scale-[0.97]"
-                        >
-                          {link.label} <span aria-hidden="true">↗</span>
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                  {links.length > 0 && (
-                    <p class="hidden min-w-0 font-mono text-[9px] wrap-anywhere text-ink-2 print:block">
-                      {links.map((link) => link.printText).join(' · ')}
-                    </p>
-                  )}
-                  {project.qr && (
-                    <figure class="ml-auto hidden w-20 shrink-0 text-center sm:block print:block print:w-16">
-                      <QrCode
-                        value={project.qr.url}
-                        label={`${project.name} — ${t(project.qr.label, lang)}`}
-                        class="block w-full rounded-md border border-rule"
-                      />
-                      <figcaption class="mt-1.5 font-mono text-[12px] leading-tight text-ink-2 print:mt-1 print:text-[8px]">
-                        {t(project.qr.label, lang)}
-                      </figcaption>
-                    </figure>
-                  )}
-                </div>
-              )}
+              <details data-expandable>
+                <summary>
+                  <span class="no-print">{`${s.projectRole}, ${s.technologies.toLocaleLowerCase(lang)}`}</span>
+                  <span class="print-only">{s.projectRole}: </span>
+                </summary>
+                {project.role && <p class="role">{t(project.role, lang)}</p>}
+                <p class="tech no-print" lang="en">{project.tech.join(', ')}</p>
+              </details>
             </div>
-          </details>
-        </li>
+
+            <p class="print-only print-meta">
+              {project.tech.join(', ')}. {linksOf(project).map((link) => link.printText).join(', ')}
+            </p>
+            {project.qr && (
+              <div class="print-only qr">
+                <QrCode value={project.qr.url} label={`${project.name}: ${t(project.qr.label, lang)}`} />
+              </div>
+            )}
+          </article>
+        </>
       ))
     }
-  </ul>
+  </div>
 </Section>
+
+<script>
+  // Ekran görüntüleri salondaki gibi: görünür olunca yanar
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          target.classList.add('is-on');
+          watcher.unobserve(target);
+        }
+      },
+      { rootMargin: '0px 0px -12% 0px' },
+    );
+    for (const shot of document.querySelectorAll('[data-switch]')) {
+      // Sayfa ortadan açıldıysa ekrandakiler zaten yanık başlasın
+      if (shot.getBoundingClientRect().top < innerHeight * 0.88) continue;
+      shot.classList.add('is-off');
+      watcher.observe(shot);
+    }
+  }
+</script>
+
+<style>
+  .grid {
+    display: grid;
+    gap: clamp(72px, 8vw, 140px) clamp(20px, 2.4vw, 40px);
+  }
+
+  .shots {
+    display: grid;
+    gap: clamp(10px, 1.6vw, 28px);
+  }
+
+  .shots :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shots :global(picture) {
+    min-width: 0;
+  }
+
+  .is-off {
+    opacity: 0.06;
+  }
+
+  .is-on {
+    opacity: 1;
+    animation: switch-on 0.6s linear;
+  }
+
+  @keyframes switch-on {
+    0%,
+    18% {
+      opacity: 0.06;
+    }
+    20%,
+    30% {
+      opacity: 0.7;
+    }
+    32%,
+    44% {
+      opacity: 0.16;
+    }
+    46%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .head {
+    margin-top: 22px;
+  }
+
+  .kind {
+    margin-top: 6px;
+    color: var(--ink-2);
+    font-size: 17px;
+  }
+
+  .text {
+    margin-top: 16px;
+    max-width: 40em;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-top: 16px;
+    font-weight: 500;
+  }
+
+  .links a {
+    display: inline-block;
+    padding-block: 4px;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    color: var(--ink-2);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: "+";
+    margin-left: 0.5em;
+    font-size: 1.25em;
+    line-height: 1;
+  }
+
+  details[open] summary::after {
+    content: "−";
+  }
+
+  summary:hover {
+    color: var(--ink);
+  }
+
+  .role {
+    margin-top: 6px;
+  }
+
+  .tech {
+    margin-top: 14px;
+    color: var(--ink-2);
+  }
+
+  .open {
+    grid-column: 1 / -1;
+    margin-bottom: calc(clamp(72px, 8vw, 140px) * -1 + 28px);
+    font-size: clamp(32px, 4.4vw, 76px);
+    letter-spacing: -0.04em;
+  }
+
+  .plain {
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+  }
+
+  .plain + .plain {
+    margin-top: calc(clamp(72px, 8vw, 140px) * -1 + 34px);
+  }
+
+  @media (min-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    /* Sütunlar iki görüntünün en-boy oranı (1440/900 ve 780/1688): ikisi aynı yükseklikte biter */
+    .paired .shots {
+      grid-template-columns: 1.6fr 0.4621fr;
+    }
+
+    .wide:not(.plain),
+    .plain {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: var(--gap);
+    }
+
+    .wide .shots {
+      grid-column: 1 / -1;
+    }
+
+    .wide .text {
+      margin-top: 24px;
+    }
+  }
+
+  @media (max-width: 859px) {
+    /* Telefonda görüntü ekranın iki kenarına dayanır */
+    .shots {
+      margin-inline: calc(var(--page-pad) * -1);
+    }
+
+    .shots :global(.phone) {
+      display: none;
+    }
+  }
+
+  /* Baskıda görüntü yok; metin solda, QR kod sağda */
+  @media print {
+    .grid {
+      display: block;
+    }
+
+    .project,
+    .wide:not(.plain),
+    .plain {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 17mm;
+      gap: 0.8mm 6mm;
+      border: 0;
+      padding: 0;
+    }
+
+    .project:not(:first-child),
+    .plain + .plain {
+      margin-top: 4.2mm;
+    }
+
+    .head,
+    .text,
+    .wide .text {
+      grid-column: 1;
+      max-width: none;
+      margin: 0;
+    }
+
+    .head {
+      display: flex;
+      align-items: baseline;
+      gap: 3mm;
+    }
+
+    .kind {
+      margin: 0;
+      font-size: 8.4pt;
+    }
+
+    .print-meta {
+      grid-column: 1;
+      color: var(--ink-2);
+      font-size: 8.4pt;
+    }
+
+    summary {
+      display: inline;
+      color: inherit;
+      font-weight: 600;
+    }
+
+    details[open] summary::after,
+    summary::after {
+      content: none;
+    }
+
+    details {
+      margin-top: 0.6mm;
+    }
+
+    .role,
+    details::details-content {
+      display: inline;
+      margin: 0;
+    }
+
+    .qr {
+      grid-area: 1 / 2 / 4 / 3;
+    }
+  }
+</style>

@@ -25,10 +25,10 @@ upgrade-insecure-requests
 
 The price is that **no inline code can remain on the page**. On this site it came from four places:
 
-1. **The theme script.** To apply the light/dark preference before the first paint, a small inline script usually goes into `<head>`. I moved it to `public/site.js` and load it with `<script src="/site.js">`. The same file handles clicks on the theme and PDF buttons through event delegation.
+1. **The theme script.** To apply the light/dark preference before the first paint, a small inline script usually goes into `<head>`. I moved it to `public/site.js` and load it with `<script src="/site.js">`. The same file handles clicks on the menu and the PDF button through event delegation.
 2. **Font declarations.** Astro's font component printed the `@font-face` rules as an inline `<style>`. I import the fonts from Fontsource packages instead, so the rules now live in the bundled CSS file.
 3. **`style=""` attributes.** I replaced attributes such as `style="--i: 3"` (used for animation delays) with Tailwind arbitrary property classes (`[--i:3]`), so the value is written to the stylesheet.
-4. **Tools that emit styles.** Shiki adds an inline style to every token when highlighting code, so this blog uses Prism, which only adds class names. The QR codes on the project cards are rendered at build time as a single SVG `path`.
+4. **Tools that emit styles.** Shiki adds an inline style to every token when highlighting code, so this blog uses Prism, which only adds class names. The QR codes in the PDF version are rendered at build time as a single SVG `path`.
 
 Structured data added with `<script type="application/ld+json">` is the one exception: it's a data block that never runs, so CSP doesn't block it.
 

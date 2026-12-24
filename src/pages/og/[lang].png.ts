@@ -8,4 +8,4 @@ export function getStaticPaths() {
 }
 
 export const GET: APIRoute = async ({ params }) =>
-  new Response(await renderPng(homeCard(params.lang as Lang)), { headers: { 'Content-Type': 'image/png' } });
+  new Response(await renderPng(await homeCard(params.lang as Lang)), { headers: { 'Content-Type': 'image/png' } });

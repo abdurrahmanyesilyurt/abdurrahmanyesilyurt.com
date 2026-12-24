@@ -1,7 +1,5 @@
 ---
 import Section from './Section.astro';
-import ExpandAll from './ExpandAll.astro';
-import ToggleIcon from './ToggleIcon.astro';
 import { cv, formatDate, t } from '../data/cv';
 import { ui, type Lang } from '../i18n/ui';
 
@@ -12,95 +10,73 @@ interface Props {
 const { lang } = Astro.props;
 const s = ui[lang];
 
-// Kısa kartlar baskıda iki sayfaya bölünmesin; çok uzun olanın bölünmesine izin ver.
-// (Karşılaştırma şablonda değil burada: astro check, şablondaki "<" işaretini etiket sanıyor.)
-const entries = cv.experience.map((job, index) => {
+// Kısa kayıtlar baskıda iki sayfaya bölünmesin; uzun olan maddelerinin arasından bölünebilir
+const entries = cv.experience.map((job) => {
   const highlights = job.highlights ? t(job.highlights, lang) : [];
-  return { job, highlights, keepTogether: highlights.length <= 6, isFirst: index === 0 };
+  return { job, highlights, keepTogether: highlights.length <= 4 };
 });
-
-const hasDetails = entries.some((entry) => entry.highlights.length > 0);
-
-// Kart başlığı grid'i: telefonda [içerik | +], geniş ekranda [tarih | içerik | +], baskıda [tarih | içerik].
-// <summary> içinde başlık doğrudan çocuk olmalı; bu yüzden satırlar ayrı ayrı yerleştiriliyor.
-const headerGrid =
-  'grid grid-cols-[1fr_auto] gap-x-4 sm:grid-cols-[10.5rem_1fr_auto] sm:gap-x-8 print:grid-cols-[9rem_1fr] print:gap-x-8';
-const contentCell = 'col-start-1 sm:col-start-2 print:col-start-2';
 ---
 
-<Section id={s.sections.experience.id} title={s.sections.experience.label}>
-  {hasDetails && <ExpandAll slot="header-extra" lang={lang} />}
-
-  <ol class="divide-y divide-rule">
+<Section id={s.sections.experience.id} title={s.sections.experience.label} class="experience">
+  <div>
     {
-      entries.map(({ job, highlights, keepTogether, isFirst }) => {
-        const expandable = highlights.length > 0;
-        const header = (
-          <>
-            <span class="col-start-1 row-start-1 flex items-center gap-2 self-start pt-2 font-mono text-xs tracking-[0.1em] whitespace-nowrap text-ink-2 uppercase sm:row-span-3 print:row-span-3 print:pt-1">
-              {job.current && <span class="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />}
+      entries.map(({ job, highlights, keepTogether }) => (
+        <article class:list={['row', keepTogether && 'keep-together']}>
+          <div class="row-aside">
+            <p>
               <time datetime={job.start}>{formatDate(job.start, lang)}</time>
-              {(job.current || job.end) && <span aria-hidden="true">—</span>}
-              {job.current ? <span>{s.present}</span> : job.end && <time datetime={job.end}>{formatDate(job.end, lang)}</time>}
-            </span>
-            <h3
-              class:list={[
-                contentCell,
-                'mt-2 font-serif text-[1.75rem] leading-tight transition-colors sm:row-start-1 sm:mt-0 sm:text-[2rem] print:row-start-1 print:mt-0 print:text-xl',
-                expandable && 'group-hover/summary:text-accent',
-              ]}
-            >
-              {t(job.role, lang)}
-            </h3>
-            <span class:list={[contentCell, 'mt-1 text-ink-2']}>
-              {t(job.company, lang)}
-              {job.location && (
-                <>
-                  <span class="text-ink-3" aria-hidden="true">
-                    {' · '}
-                  </span>
-                  <span>{t(job.location, lang)}</span>
-                </>
-              )}
-            </span>
-            {job.detail && (
-              <span class:list={[contentCell, 'mt-1.5 font-mono text-[12px] print:text-[11px] tracking-[0.04em] text-ink-2']}>
-                {t(job.detail, lang)}
-              </span>
+              {(job.current || job.end) && ' – '}{job.current ? s.present : job.end && <time datetime={job.end}>{formatDate(job.end, lang)}</time>}
+            </p>
+            {job.location && <p>{t(job.location, lang)}</p>}
+            {job.detail && <p>{t(job.detail, lang)}</p>}
+          </div>
+          <div>
+            <h3 class="entry-title">{t(job.role, lang)}</h3>
+            <p class="row-sub">{t(job.company, lang)}</p>
+            {highlights.length > 0 && (
+              <ul>
+                {highlights.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
             )}
-          </>
-        );
-
-        return (
-          <li class:list={['scroll-reveal', keepTogether && 'print-break-avoid']}>
-            {expandable ? (
-              <details data-expandable class="group">
-                <summary
-                  class:list={[
-                    headerGrid,
-                    'group/summary cursor-pointer list-none py-7 [&::-webkit-details-marker]:hidden print:py-2 print:break-inside-avoid print:break-after-avoid',
-                    isFirst && 'pt-0',
-                  ]}
-                >
-                  {header}
-                  <ToggleIcon class="col-start-2 row-start-1 mt-1 sm:col-start-3" />
-                </summary>
-                <div class="grid gap-x-8 sm:grid-cols-[10.5rem_1fr] print:grid-cols-[9rem_1fr]">
-                  <ul class="max-w-[68ch] space-y-2 pb-8 leading-relaxed text-ink-2 sm:col-start-2 print:col-start-2 print:max-w-none print:space-y-0.5 print:pb-2 print:leading-snug">
-                    {highlights.map((item) => (
-                      <li class="relative pl-5 before:absolute before:top-[0.8em] before:left-0 before:h-px before:w-2.5 before:bg-ink-3 print:break-inside-avoid">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-            ) : (
-              <div class:list={[headerGrid, 'py-7 print:py-2', isFirst && 'pt-0']}>{header}</div>
-            )}
-          </li>
-        );
-      })
+          </div>
+        </article>
+      ))
     }
-  </ol>
+  </div>
 </Section>
+
+<style>
+  ul {
+    margin-top: 20px;
+    max-width: 44em;
+    color: var(--ink-2);
+  }
+
+  li + li {
+    margin-top: 12px;
+  }
+
+  @media print {
+    ul {
+      max-width: none;
+      margin-top: 1.2mm;
+      padding-left: 1.1em;
+      list-style: square;
+      color: var(--ink);
+    }
+
+    li {
+      break-inside: avoid;
+    }
+
+    li + li {
+      margin-top: 0.8mm;
+    }
+
+    .row-sub {
+      break-after: avoid;
+    }
+  }
+</style>

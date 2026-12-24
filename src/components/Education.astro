@@ -1,6 +1,6 @@
 ---
 import Section from './Section.astro';
-import { cv, formatDate, t, type Cefr } from '../data/cv';
+import { cv, formatDate, t } from '../data/cv';
 import { ui, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -10,49 +10,39 @@ interface Props {
 const { lang } = Astro.props;
 const s = ui[lang];
 
-const cefrLevels: Cefr[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const subheading = 'font-mono text-[12px] print:text-[11px] tracking-[0.14em] text-ink-2 uppercase';
+const levelName = (level: string) => (level === 'native' ? s.native : level === 'basic' ? s.basic : level);
 ---
 
-<Section id={s.sections.education.id} title={s.sections.education.label} keepTogether>
-  <div class="grid gap-x-10 gap-y-14 md:grid-cols-2 print:grid-cols-2 print:gap-y-5">
+<Section id={s.sections.education.id} title={s.sections.education.label} class="education keep-together">
+  <div>
     {
-      cv.education.length > 0 && (
-        <div class="scroll-reveal">
-          <h3 class={subheading}>{s.education}</h3>
-          <ul class="mt-4 space-y-6 print:mt-2">
-            {cv.education.map((edu) => (
-              <li class="print-break-avoid">
-                <p class="font-serif text-2xl leading-tight sm:text-[1.75rem] print:text-lg">{t(edu.school, lang)}</p>
-                <p class="mt-1 text-ink-2">{t(edu.degree, lang)}</p>
-                {(edu.start || edu.end) && (
-                  <p class="mt-1 font-mono text-xs text-ink-2">
-                    {[edu.start, edu.end]
-                      .filter((d): d is string => Boolean(d))
-                      .map((d) => formatDate(d, lang))
-                      .join(' — ')}
-                  </p>
-                )}
-                {edu.note && <p class="mt-3 text-sm leading-relaxed text-ink-2 print:mt-1.5 print:leading-snug">{t(edu.note, lang)}</p>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )
+      cv.education.map((edu) => (
+        <article class="row keep-together">
+          <p class="row-aside">
+            {[edu.start, edu.end]
+              .filter((d): d is string => Boolean(d))
+              .map((d) => formatDate(d, lang))
+              .join(' – ')}
+          </p>
+          <div>
+            <h3 class="entry-title">{t(edu.degree, lang)}</h3>
+            <p class="row-sub">{t(edu.school, lang)}</p>
+            {edu.note && <p class="text">{t(edu.note, lang)}</p>}
+          </div>
+        </article>
+      ))
     }
 
     {
       cv.certifications.length > 0 && (
-        <div class="scroll-reveal">
-          <h3 class={subheading}>{s.certifications}</h3>
-          <ul class="mt-4 space-y-5 print:mt-2 print:space-y-2">
+        <div class="row keep-together">
+          <h3 class="entry-title">{s.certifications}</h3>
+          <ul class="text">
             {cv.certifications.map((cert) => (
-              <li class="print-break-avoid">
-                <p class="text-lg leading-snug">{t(cert.name, lang)}</p>
+              <li>
+                <b>{t(cert.name, lang)}</b>
                 {(cert.issuer || cert.date) && (
-                  <p class="mt-0.5 text-sm text-ink-2">
-                    {[cert.issuer && t(cert.issuer, lang), cert.date && formatDate(cert.date, lang)].filter(Boolean).join(' · ')}
-                  </p>
+                  <span>{[cert.issuer && t(cert.issuer, lang), cert.date && formatDate(cert.date, lang)].filter(Boolean).join(', ')}</span>
                 )}
               </li>
             ))}
@@ -63,35 +53,13 @@ const subheading = 'font-mono text-[12px] print:text-[11px] tracking-[0.14em] te
 
     {
       cv.languages.length > 0 && (
-        <div class="scroll-reveal md:col-span-2 print:col-span-2">
-          <h3 class={subheading}>{s.languages}</h3>
-          <ul class="mt-4 divide-y divide-rule border-y border-rule print:mt-2">
+        <div class="row keep-together">
+          <h3 class="entry-title">{s.languages}</h3>
+          <ul class="text">
             {cv.languages.map((language) => (
-              <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 print:py-2">
-                <div>
-                  <p class="font-serif text-2xl leading-none print:text-lg">{t(language.name, lang)}</p>
-                  {language.note && <p class="mt-1.5 text-sm text-ink-2">{t(language.note, lang)}</p>}
-                </div>
-                {language.level === 'native' || language.level === 'basic' ? (
-                  <p class="font-mono text-xs tracking-[0.14em] text-ink-2 uppercase">
-                    {language.level === 'native' ? s.native : s.basic}
-                  </p>
-                ) : (
-                  <div class="flex items-center gap-4">
-                    <div class="flex gap-1" role="img" aria-label={`CEFR ${language.level}`}>
-                      {cefrLevels.map((level, i) => (
-                        <span
-                          title={level}
-                          class:list={[
-                            'h-1.5 w-6 rounded-full sm:w-8',
-                            i <= cefrLevels.indexOf(language.level as Cefr) ? 'bg-accent' : 'bg-rule',
-                          ]}
-                        />
-                      ))}
-                    </div>
-                    <p class="font-mono text-xs tracking-[0.14em] text-ink-2 uppercase">{language.level}</p>
-                  </div>
-                )}
+              <li>
+                <b>{t(language.name, lang)}</b>
+                <span>{[levelName(language.level), language.note && t(language.note, lang)].filter(Boolean).join('. ')}</span>
               </li>
             ))}
           </ul>
@@ -100,3 +68,51 @@ const subheading = 'font-mono text-[12px] print:text-[11px] tracking-[0.14em] te
     }
   </div>
 </Section>
+
+<style>
+  .row-sub + .text {
+    color: var(--ink-2);
+    margin-top: 14px;
+  }
+
+  .text {
+    max-width: 44em;
+  }
+
+  li + li {
+    margin-top: 12px;
+  }
+
+  li b {
+    display: block;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  li span {
+    color: var(--ink-2);
+  }
+
+  @media print {
+    .text {
+      max-width: none;
+    }
+
+    .row-sub + .text {
+      margin-top: 1mm;
+    }
+
+    li + li {
+      margin-top: 0.4mm;
+    }
+
+    li b {
+      display: inline;
+      font-size: inherit;
+    }
+
+    li:has(span) b::after {
+      content: ", ";
+    }
+  }
+</style>

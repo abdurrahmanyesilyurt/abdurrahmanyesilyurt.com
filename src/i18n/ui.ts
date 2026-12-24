@@ -5,7 +5,7 @@ export const languages = {
 
 export type Lang = keyof typeof languages;
 
-export const sectionKeys = ['experience', 'projects', 'skills', 'education', 'writing', 'contact'] as const;
+export const sectionKeys = ['about', 'projects', 'experience', 'skills', 'education', 'writing', 'contact'] as const;
 export type SectionKey = (typeof sectionKeys)[number];
 
 interface UI {
@@ -16,19 +16,15 @@ interface UI {
   /** Telefon ve tablette bölüm menüsünü açan düğme */
   menu: string;
   openToWork: string;
-  /** 3D sahne: portre noktasının etiketi ve portreden masaya dönüş düğmesi */
-  scene: { portrait: string; back: string };
-  /** Yetenekler'deki fizikli logo havuzunun ipucu */
-  poolHint: string;
+  /** Giriş sahnesinin ekran okuyucuya söylediği */
+  scene: string;
+  /** Sahnedeki ürün listesinin başlığı */
+  liveWork: string;
+  /** Görüntüsü olmayan (açık kaynak) projelerin başlığı */
+  openSource: string;
   present: string;
-  expandAll: string;
-  collapseAll: string;
-  coreLegend: string;
-  facts: { focus: string; location: string; languages: string; military: string };
-  contactCta: string;
+  facts: { focus: string; location: string; languages: string; military: string; education: string; status: string };
   savePdf: string;
-  /** Tema düğmesi: basılıysa (aria-pressed) açık tema */
-  themeToggle: string;
   education: string;
   certifications: string;
   languages: string;
@@ -38,6 +34,7 @@ interface UI {
   contactAccent: string;
   contactLinks: { email: string; github: string; linkedin: string };
   projectRole: string;
+  technologies: string;
   projectLinks: { web: string; 'google-play': string; 'app-store': string; source: string };
   builtWith: string;
   lastUpdated: string;
@@ -65,6 +62,7 @@ export const ui: Record<Lang, UI> = {
         "Abdurrahman Yeşilyurt'un özgeçmişi: ASP.NET Core, PostgreSQL, Next.js ve React Native ile backend ağırlıklı full-stack yazılım geliştirme.",
     },
     sections: {
+      about: { id: 'hakkimda', label: 'Hakkımda' },
       experience: { id: 'deneyim', label: 'Deneyim' },
       projects: { id: 'projeler', label: 'Projeler' },
       skills: { id: 'yetenekler', label: 'Yetenekler' },
@@ -76,16 +74,12 @@ export const ui: Record<Lang, UI> = {
     navLabel: 'Bölümler',
     menu: 'Menü',
     openToWork: 'Yeni fırsatlara açığım',
-    scene: { portrait: 'Portre', back: 'Bilgisayara dön' },
-    poolHint: 'Logoları tut, sürükle, fırlat',
+    scene: 'Karanlık bir salonda ışık veren dev ekranlar; her birinde yayındaki bir ürünün ana sayfası var.',
+    liveWork: 'Yayındaki işlerim',
+    openSource: 'Açık kaynak projelerim',
     present: 'Günümüz',
-    expandAll: 'Tümünü aç',
-    collapseAll: 'Tümünü kapat',
-    coreLegend: 'Ana odak',
-    facts: { focus: 'Odak', location: 'Konum', languages: 'Diller', military: 'Askerlik' },
-    contactCta: 'İletişime geç',
+    facts: { focus: 'Odak', location: 'Konum', languages: 'Diller', military: 'Askerlik', education: 'Eğitim', status: 'Durum' },
     savePdf: 'PDF olarak kaydet',
-    themeToggle: 'Açık tema',
     education: 'Eğitim',
     certifications: 'Sertifikalar',
     languages: 'Diller',
@@ -95,6 +89,7 @@ export const ui: Record<Lang, UI> = {
     contactAccent: 'Konuşalım.',
     contactLinks: { email: 'E-posta', github: 'GitHub', linkedin: 'LinkedIn' },
     projectRole: 'Rolüm',
+    technologies: 'Teknolojiler',
     projectLinks: { web: 'Web sitesi', 'google-play': 'Google Play', 'app-store': 'App Store', source: 'Kaynak kod (GitHub)' },
     builtWith: 'Astro ile yazıldı · Vercel’de yayında',
     lastUpdated: 'Son güncelleme',
@@ -119,6 +114,7 @@ export const ui: Record<Lang, UI> = {
         'Résumé of Abdurrahman Yeşilyurt: backend-leaning full-stack development with ASP.NET Core, PostgreSQL, Next.js and React Native.',
     },
     sections: {
+      about: { id: 'about', label: 'About' },
       experience: { id: 'experience', label: 'Experience' },
       projects: { id: 'projects', label: 'Projects' },
       skills: { id: 'skills', label: 'Skills' },
@@ -130,16 +126,12 @@ export const ui: Record<Lang, UI> = {
     navLabel: 'Sections',
     menu: 'Menu',
     openToWork: 'Open to new opportunities',
-    scene: { portrait: 'Portrait', back: 'Back to the desk' },
-    poolHint: 'Grab, drag and throw the logos',
+    scene: 'Giant glowing screens in a dark hall, each showing the home page of a live product.',
+    liveWork: 'My live work',
+    openSource: 'My open-source projects',
     present: 'Present',
-    expandAll: 'Expand all',
-    collapseAll: 'Collapse all',
-    coreLegend: 'Core focus',
-    facts: { focus: 'Focus', location: 'Location', languages: 'Languages', military: 'Military service' },
-    contactCta: 'Get in touch',
+    facts: { focus: 'Focus', location: 'Location', languages: 'Languages', military: 'Military service', education: 'Education', status: 'Status' },
     savePdf: 'Save as PDF',
-    themeToggle: 'Light theme',
     education: 'Education',
     certifications: 'Certifications',
     languages: 'Languages',
@@ -149,6 +141,7 @@ export const ui: Record<Lang, UI> = {
     contactAccent: 'Let’s talk.',
     contactLinks: { email: 'Email', github: 'GitHub', linkedin: 'LinkedIn' },
     projectRole: 'My role',
+    technologies: 'Technologies',
     projectLinks: { web: 'Website', 'google-play': 'Google Play', 'app-store': 'App Store', source: 'Source code (GitHub)' },
     builtWith: 'Built with Astro · Hosted on Vercel',
     lastUpdated: 'Last updated',

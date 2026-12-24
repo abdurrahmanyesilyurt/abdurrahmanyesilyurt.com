@@ -1,0 +1,200 @@
+---
+// Hakkımda: salondan çıkılan aydınlık bölüm. Zemin, portrenin zeminiyle aynı renk olduğu için fotoğraf çerçevesiz durur.
+import { Picture } from 'astro:assets';
+import { cv, formatDate, t } from '../data/cv';
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = ui[lang];
+const { photo } = cv;
+const [school] = cv.education;
+
+const facts = [
+  { label: s.facts.location, value: t(cv.location, lang) },
+  ...(school ? [{ label: s.facts.education, value: `${t(school.degree, lang)}. ${t(school.school, lang)}${school.end ? `, ${formatDate(school.end.slice(0, 4), lang)}` : ''}` }] : []),
+  {
+    label: s.facts.languages,
+    value: cv.languages
+      .map((l) => `${t(l.name, lang)} (${(l.level === 'native' ? s.native : l.level === 'basic' ? s.basic : l.level).toLocaleLowerCase(l.level.length === 2 ? 'en' : lang)})`.replace(/\((.\d)\)/, (all) => all.toUpperCase()))
+      .join(', '),
+  },
+  ...(cv.militaryService ? [{ label: s.facts.military, value: t(cv.militaryService, lang) }] : []),
+  ...(cv.openToWork ? [{ label: s.facts.status, value: s.openToWork }] : []),
+];
+---
+
+<section id={s.sections.about.id} class="about no-print" data-light>
+  <div class="page">
+    <h2>{s.sections.about.label}</h2>
+    <p class="lead">{t(cv.about.lead, lang)}</p>
+  </div>
+
+  <div class="page body">
+    <div class="text">
+      {t(cv.about.story, lang).map((paragraph) => <p>{paragraph}</p>)}
+      <dl>
+        {
+          facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    {
+      photo && (
+        <div class="photo">
+          <Picture
+            src={photo.src}
+            alt={t(photo.alt, lang)}
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            widths={[420, 760, 1122]}
+            sizes="(min-width: 860px) 46vw, 100vw"
+            quality={86}
+          />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<div class="page work no-print">
+  {
+    cv.about.work.map((item) => (
+      <div>
+        <h3>{t(item.name, lang)}</h3>
+        <p>{t(item.text, lang)}</p>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  /* Sahnenin son yetmiş birimiyle örtüşür: ekran ışığa döndüğünde ilk satırlar gelmeye başlar */
+  .about {
+    position: relative;
+    margin-top: -70vh;
+    overflow: clip;
+    background: var(--ground);
+    color: var(--ink);
+    padding-top: clamp(64px, 6vw, 96px);
+  }
+
+  :global(html:not(.js)) .about,
+  :global(.is-flat) ~ .about,
+  :global(.is-still) ~ .about {
+    margin-top: 0;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-stretch: 100%;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .lead {
+    max-width: 23em;
+    margin-top: 22px;
+    font-size: clamp(31px, 5vw, 92px);
+    font-weight: 540;
+    font-stretch: 88%;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: pretty;
+  }
+
+  .body {
+    display: grid;
+    gap: 0 var(--gap);
+    margin-top: clamp(52px, 7vw, 120px);
+  }
+
+  .text > p {
+    max-width: 38em;
+    font-size: clamp(18px, 1.35vw, 22px);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .text > p + p {
+    margin-top: 1.1em;
+  }
+
+  dl {
+    margin-top: clamp(40px, 4vw, 64px);
+    padding-bottom: clamp(48px, 6vw, 96px);
+    font-size: 17px;
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 7.5em 1fr;
+    gap: 16px;
+    border-top: 1px solid var(--line);
+    padding-block: 11px;
+  }
+
+  dt {
+    color: var(--ink-2);
+  }
+
+  .photo {
+    margin-inline: calc(var(--page-pad) * -1);
+  }
+
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .work {
+    display: grid;
+    gap: 36px var(--gap);
+    padding-top: clamp(48px, 5vw, 84px);
+  }
+
+  h3 {
+    font-size: clamp(24px, 1.9vw, 31px);
+  }
+
+  .work p {
+    margin-top: 12px;
+    color: var(--ink-2);
+    font-size: 17px;
+  }
+
+  @media (min-width: 640px) {
+    .work {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Fotoğraf sağ ve alt kenara yaslanır, ceket alttaki karanlığa karışır */
+  @media (min-width: 860px) {
+    .body {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      align-items: end;
+    }
+
+    .photo {
+      margin-left: 0;
+      margin-right: calc(max(0px, 100vw - 1680px) / -2 - var(--page-pad));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .work {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+  }
+</style>

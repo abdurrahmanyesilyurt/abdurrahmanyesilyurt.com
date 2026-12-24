@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#161613"/>
-  <text x="28" y="47" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="46" fill="#f4f1ea">a</text>
-  <circle cx="47.5" cy="43.5" r="5" fill="#5bd69a"/>
+  <!-- Karanlık salonda yanan ekran ve zemindeki yansıması -->
+  <rect width="64" height="64" fill="#050505"/>
+  <path fill="#cbbfb5" d="M10 14 54 10v30l-44-3z"/>
+  <path fill="#cbbfb5" opacity=".28" d="m10 41 44 4v11L10 47z"/>
 </svg>

@@ -4,38 +4,31 @@ import { join } from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
 import { cv, t } from '../data/cv';
-import { ui, type Lang } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
 import { formatPostDate, postMeta, type Post } from './posts';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-// Sitenin koyu tema renkleri
-const color = { paper: '#0f100e', ink: '#ece8df', ink2: '#a9a59b', ink3: '#6f6c64', rule: '#2a2b27', accent: '#5bd69a' };
+// Sitenin renkleri (global.css)
+const color = { ground: '#050505', ink: '#ecebe8', ink2: '#a9a7a3', light: '#cbbfb5', dark: '#13110f' };
 
-// satori WOFF2 okuyamadığı için Fontsource paketlerindeki WOFF dosyaları kullanılır.
+// satori WOFF2 okuyamadığı için Fontsource paketindeki WOFF dosyaları kullanılır.
 // Latin ve Latin-Ext (ş, ğ, İ...) ayrı dosyalar; farklı adlarla yüklenip fontFamily'de
-// "Serif, SerifExt" diye sıralanınca satori eksik harfi ikinci dosyadan alıyor.
-const fontDir = (pkg: string) => join(process.cwd(), 'node_modules', pkg, 'files');
-const serifPkg = '@fontsource/instrument-serif';
-const monoPkg = '@fontsource/ibm-plex-mono';
-const fontFiles = [
-  { name: 'Serif', file: 'instrument-serif-latin-400-normal.woff', pkg: serifPkg, weight: 400, style: 'normal' },
-  { name: 'SerifExt', file: 'instrument-serif-latin-ext-400-normal.woff', pkg: serifPkg, weight: 400, style: 'normal' },
-  { name: 'Serif', file: 'instrument-serif-latin-400-italic.woff', pkg: serifPkg, weight: 400, style: 'italic' },
-  { name: 'SerifExt', file: 'instrument-serif-latin-ext-400-italic.woff', pkg: serifPkg, weight: 400, style: 'italic' },
-  { name: 'Mono', file: 'ibm-plex-mono-latin-400-normal.woff', pkg: monoPkg, weight: 400, style: 'normal' },
-  { name: 'MonoExt', file: 'ibm-plex-mono-latin-ext-400-normal.woff', pkg: monoPkg, weight: 400, style: 'normal' },
-] as const;
-const SERIF = 'Serif, SerifExt';
-const MONO = 'Mono, MonoExt';
+// "Sans, SansExt" diye sıralanınca satori eksik harfi ikinci dosyadan alıyor.
+const fontDir = join(process.cwd(), 'node_modules/@fontsource/mona-sans/files');
+const fontFiles = ([500, 600] as const).flatMap((weight) => [
+  { name: 'Sans', file: `mona-sans-latin-${weight}-normal.woff`, weight, style: 'normal' as const },
+  { name: 'SansExt', file: `mona-sans-latin-ext-${weight}-normal.woff`, weight, style: 'normal' as const },
+]);
+const SANS = 'Sans, SansExt';
 
 let fontsPromise: ReturnType<typeof loadFonts> | undefined;
 async function loadFonts() {
   return Promise.all(
-    fontFiles.map(async ({ name, file, pkg, weight, style }) => ({
+    fontFiles.map(async ({ name, file, weight, style }) => ({
       name,
-      data: await readFile(join(fontDir(pkg), file)),
+      data: await readFile(join(fontDir, file)),
       weight,
       style,
     })),
@@ -43,75 +36,54 @@ async function loadFonts() {
 }
 
 // satori React öğesi bekler; React olmadan aynı biçimdeki düz nesnelerle çalışır
-type Node = { type: string; props: { style?: Record<string, unknown>; children?: Node | string | (Node | string)[] } };
+type Node = {
+  type: string;
+  props: { style?: Record<string, unknown>; children?: Node | string | (Node | string)[]; src?: string; width?: number; height?: number };
+};
 const el = (style: Record<string, unknown>, children?: Node['props']['children']): Node => ({
   type: 'div',
   props: { style: { display: 'flex', ...style }, children },
 });
 
-const upper = (text: string, lang: Lang) => text.toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US');
-const domain = 'ABDURRAHMANYESILYURT.COM';
+const domain = 'abdurrahmanyesilyurt.com';
 
-function frame(top: Node[], middle: Node, bottom: Node): Node {
-  return el(
-    {
-      width: OG_WIDTH,
-      height: OG_HEIGHT,
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      padding: '60px 72px',
-      backgroundColor: color.paper,
-      color: color.ink,
-      fontFamily: MONO,
-    },
-    [
-      el({ justifyContent: 'space-between', alignItems: 'center', fontSize: 21, letterSpacing: 2, color: color.ink2 }, top),
-      middle,
-      el({ flexDirection: 'column', borderTop: `1px solid ${color.rule}`, paddingTop: 26 }, bottom),
-    ],
+// Giriş sahnesinin sabit karesi, adın durduğu alt kısmı koyulaşmış hâlde
+async function hall(): Promise<string> {
+  const shade = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".42" stop-opacity="0"/><stop offset=".72" stop-opacity=".78"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`,
   );
+  const image = await sharp(join(process.cwd(), 'src/assets/salon.webp'))
+    .resize({ width: OG_WIDTH, height: OG_HEIGHT, fit: 'cover', position: 'top' })
+    .composite([{ input: shade }])
+    .jpeg({ quality: 92 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${image.toString('base64')}`;
 }
 
-export function homeCard(lang: Lang): Node {
-  const s = ui[lang];
-  const split = cv.name.lastIndexOf(' ');
-  const badge = el(
-    { alignItems: 'center', border: `1px solid ${color.rule}`, borderRadius: 999, padding: '9px 20px' },
-    [el({ width: 12, height: 12, borderRadius: 6, backgroundColor: color.accent, marginRight: 12 }), upper(s.openToWork, lang)],
-  );
+const page = (style: Record<string, unknown>, children: Node[]): Node =>
+  el({ width: OG_WIDTH, height: OG_HEIGHT, position: 'relative', fontFamily: SANS, fontWeight: 500, ...style }, children);
 
-  return frame(
-    [el({}, domain), cv.openToWork ? badge : el({})],
-    el({ flexDirection: 'column', fontFamily: SERIF, fontSize: 158, lineHeight: 0.92, letterSpacing: -4 }, [
-      el({}, cv.name.slice(0, split)),
-      el({ fontStyle: 'italic', color: color.accent }, cv.name.slice(split + 1)),
+export async function homeCard(lang: Lang): Promise<Node> {
+  const size = { width: OG_WIDTH, height: OG_HEIGHT };
+  return page({ backgroundColor: color.ground, color: color.ink, flexDirection: 'column', justifyContent: 'flex-end', padding: '0 56px 48px' }, [
+    { type: 'img', props: { src: await hall(), ...size, style: { position: 'absolute', left: 0, top: 0, ...size } } },
+    el({ fontWeight: 600, fontSize: 94, lineHeight: 1.1, letterSpacing: -5 }, cv.name),
+    el({ marginTop: 14, justifyContent: 'space-between', fontSize: 30, letterSpacing: -0.5 }, [
+      el({}, t(cv.title, lang)),
+      el({ color: color.ink2 }, domain),
     ]),
-    el({ flexDirection: 'column' }, [
-      el({ fontFamily: SERIF, fontSize: 46, lineHeight: 1.1 }, t(cv.title, lang)),
-      // Teknoloji adları İngilizce: Türkçe büyük harf kuralı "NATIVE"i "NATİVE" yapmasın
-      el({ marginTop: 14, fontSize: 21, letterSpacing: 2, color: color.ink2 }, upper(cv.focus.join(' · '), 'en')),
-    ]),
-  );
+  ]);
 }
 
 export function postCard(post: Post): Node {
   const { lang } = postMeta(post);
-  const s = ui[lang];
-  const { title, date, tags } = post.data;
-  const fontSize = title.length <= 36 ? 92 : title.length <= 64 ? 76 : 62;
+  const { title, date } = post.data;
+  const fontSize = title.length <= 36 ? 108 : title.length <= 64 ? 88 : 70;
 
-  return frame(
-    [el({}, `${upper(s.sections.writing.label, lang)} · ${domain}`), el({}, upper(formatPostDate(date, lang), lang))],
-    el({ fontFamily: SERIF, fontSize, lineHeight: 1.02, letterSpacing: -1.5, maxWidth: 1000 }, title),
-    el({ justifyContent: 'space-between', alignItems: 'flex-end' }, [
-      el({ fontFamily: SERIF, fontSize: 38 }, [
-        el({}, cv.name.slice(0, cv.name.lastIndexOf(' '))),
-        el({ fontStyle: 'italic', color: color.accent, marginLeft: 11 }, cv.name.slice(cv.name.lastIndexOf(' ') + 1)),
-      ]),
-      // Etiketler yazıldığı gibi: Türkçe yazıda "api" gibi İngilizce etiketler "APİ" olmasın
-      el({ fontSize: 21, letterSpacing: 1, color: color.ink2 }, tags.map((tag) => `#${tag}`).join('  ')),
-    ]),
-  );
+  return page({ backgroundColor: color.light, color: color.dark, flexDirection: 'column', justifyContent: 'space-between', padding: '50px 56px 48px' }, [
+    el({ fontWeight: 600, fontSize, lineHeight: 1.04, letterSpacing: -fontSize * 0.05, maxWidth: 1080 }, title),
+    el({ justifyContent: 'space-between', fontSize: 30, letterSpacing: -0.5 }, [el({}, cv.name), el({}, formatPostDate(date, lang))]),
+  ]);
 }
 
 export async function renderPng(card: Node): Promise<ArrayBuffer> {

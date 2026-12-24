@@ -1,9 +1,9 @@
 ---
-import { Picture, getImage } from 'astro:assets';
-import { cv, displayUrl, t, toSkillItem } from '../data/cv';
-import { brandIcon, type BrandIcon } from '../lib/icons';
+// Giriş: ürün ekranlarının aydınlattığı salon. Ekranda sahne, baskıda ad ve iletişim bilgileri.
+import { cv, displayUrl, t } from '../data/cv';
+import { products, screens, views } from '../data/salon';
+import poster from '../assets/salon.webp';
 import { ui, type Lang } from '../i18n/ui';
-import type { SceneAction, SceneData } from '../scripts/hero-scene';
 
 interface Props {
   lang: Lang;
@@ -11,353 +11,363 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = ui[lang];
-const photo = cv.photo;
-const title = t(cv.title, lang);
 
 const splitAt = cv.name.lastIndexOf(' ');
-const firstName = cv.name.slice(0, splitAt);
-const lastName = cv.name.slice(splitAt + 1);
+const words = [cv.name.slice(0, splitAt), cv.name.slice(splitAt + 1)];
 
-const spoken = cv.languages
-  .filter((l) => l.level !== 'basic')
-  .map((l) => (l.level === 'native' ? t(l.name, lang) : `${t(l.name, lang)} (${l.level})`))
-  .join(' · ');
+const scene = JSON.stringify({ screens: screens.map(({ src, at, turn, size }) => ({ src, at, turn, size })), views });
 
-const facts = [
-  { label: s.facts.focus, value: cv.focus.join(' · ') },
+const printFacts = [
+  { label: s.facts.focus, value: cv.focus.join(', ') },
   { label: s.facts.location, value: t(cv.location, lang) },
-  { label: s.facts.languages, value: spoken },
+  {
+    label: s.facts.languages,
+    value: cv.languages
+      .filter((l) => l.level !== 'basic')
+      .map((l) => (l.level === 'native' ? t(l.name, lang) : `${t(l.name, lang)} (${l.level})`))
+      .join(', '),
+  },
   ...(cv.militaryService ? [{ label: s.facts.military, value: t(cv.militaryService, lang) }] : []),
 ];
-
-// Sadece baskıda: basılı CV'de iletişim bilgileri en üstte olur
 const printContacts = [
   cv.links.email,
   cv.links.github && displayUrl(cv.links.github),
   cv.links.linkedin && displayUrl(cv.links.linkedin),
   Astro.site && displayUrl(Astro.site.href),
 ].filter((item): item is string => Boolean(item));
-
-// 3D sahnenin verisi: masadaki çerçeve için küçük bir portre, etrafta dönen logolar (önce ana odak
-// olanlar, aynı logo bir kez) ve dizüstü ekranında yazılan koddaki bilgiler. data-scene ile gider.
-const skillItems = cv.skills.flatMap((group) => group.items.map(toSkillItem));
-const sceneIcons: BrandIcon[] = [];
-for (const item of [...skillItems.filter((i) => i.core), ...skillItems.filter((i) => !i.core)]) {
-  const icon = brandIcon(item.icon);
-  if (icon && !sceneIcons.some((other) => other.path === icon.path)) sceneIcons.push(icon);
-  if (sceneIcons.length === 7) break;
-}
-const scenePortrait = photo ? (await getImage({ src: photo.src, width: 640, format: 'webp' })).src : '';
-
-// Sahnedeki nesneler ve gittikleri yer: çerçeve portreyi öne getirir, diğerleri bölümlere götürür.
-// Her nesnenin üstünde, sahneyle birlikte hareket eden bir nokta (düğme/link) var; klavyeyle de çalışır.
-const sceneLinks: { action: SceneAction; label: string; href?: string }[] = [
-  { action: 'portrait', label: s.scene.portrait },
-  { action: 'projects', label: s.sections.projects.label, href: `#${s.sections.projects.id}` },
-  { action: 'skills', label: s.sections.skills.label, href: `#${s.sections.skills.id}` },
-  { action: 'experience', label: s.sections.experience.label, href: `#${s.sections.experience.id}` },
-  { action: 'contact', label: s.sections.contact.label, href: `#${s.sections.contact.id}` },
-];
-
-// Noktaların nabzı aynı anda atmasın (sınıf adları Tailwind görsün diye açık yazılı). Nabız noktalar
-// ilk belirdiğinde başlar ve üç kez atar; tıklanabilir olduklarını göstermesi yeter.
-const PING =
-  'absolute inset-0 animate-ping rounded-full bg-accent/60 motion-reduce:hidden [animation-duration:1.6s] [animation-iteration-count:3] [animation-fill-mode:forwards] [animation-play-state:paused] [.is-intro-done_&]:[animation-play-state:running]';
-const PING_DELAYS =['', '[animation-delay:350ms]', '[animation-delay:700ms]', '[animation-delay:1050ms]', '[animation-delay:1400ms]'];
-
-const sceneData: SceneData = {
-  portrait: scenePortrait,
-  icons: sceneIcons,
-  name: cv.name,
-  role: title,
-  stack: cv.focus.slice(0, 4),
-  openToWork: cv.openToWork,
-  labels: Object.fromEntries(sceneLinks.map((link) => [link.action, link.href ? `${link.label} →` : link.label])) as SceneData['labels'],
-};
 ---
 
-<section id="top" class="relative pt-10 pb-16 sm:pt-14 lg:pb-24 print:pt-0 print:pb-4">
-  <!-- Arka plandaki renkli ışımalar ve ince ızgara (yalnızca süs) -->
-  <div aria-hidden="true" class="hero-backdrop pointer-events-none absolute -top-16 -z-10 h-[52rem] print:hidden"></div>
-
-  <div class="grid items-center gap-x-8 gap-y-10 lg:min-h-[min(44rem,calc(100svh-8rem))] lg:grid-cols-12 print:block print:min-h-0">
-    <div class="lg:col-span-6">
-      {
-        cv.openToWork && (
-          <p class="reveal inline-flex items-center gap-2.5 rounded-full border border-rule bg-paper/60 py-1.5 pr-3.5 pl-3 font-mono text-[12px] print:text-[11px] tracking-[0.14em] text-ink-2 uppercase backdrop-blur [--i:0] print:hidden">
-            <span class="relative flex size-2" aria-hidden="true">
-              <span class="absolute inline-flex size-full animate-ping rounded-full bg-pop opacity-60 motion-reduce:hidden" />
-              <span class="relative inline-flex size-2 rounded-full bg-pop" />
-            </span>
-            {s.openToWork}
-          </p>
-        )
-      }
-
-      <h1 class="mt-7 font-serif text-[clamp(3rem,7.4vw,6rem)] leading-[0.92] tracking-[-0.02em] print:mt-0 print:text-[34pt]">
-        <span class="hero-line"><span class="[--d:100ms]">{firstName}</span></span>
-        <span class="hero-line">
-          <span class="text-gradient italic [--d:220ms] print:bg-none print:text-ink">{lastName}</span>
-        </span>
-      </h1>
-
-      <p class="reveal mt-6 flex items-center gap-4 text-lg leading-snug [--i:2] sm:text-xl print:mt-2 print:text-[13px]">
-        <span aria-hidden="true" class="h-0.5 w-10 shrink-0 bg-linear-to-r from-accent to-pop sm:w-14 print:hidden"></span>
-        {title}
-      </p>
-
-      <ul class="hidden print:mt-2 print:flex print:flex-wrap print:gap-x-4 print:gap-y-0.5 print:text-[10px] print:text-ink-2">
-        {printContacts.map((item) => <li>{item}</li>)}
-      </ul>
-
-      <p class="reveal mt-6 max-w-[34rem] text-[17px] leading-relaxed text-pretty text-ink-2 [--i:3] sm:text-lg print:hidden">
-        {t(cv.tagline, lang)}
-      </p>
-
-      <div class="reveal mt-8 flex flex-wrap items-center gap-3 [--i:4] print:hidden">
-        <a
-          href={`#${s.sections.contact.id}`}
-          class="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-medium text-paper shadow-[0_0_36px_-6px_var(--accent)] transition duration-150 ease-(--ease-ui) hover:shadow-[0_0_48px_-4px_var(--accent)] active:scale-[0.97]"
-        >
-          {s.contactCta}
-          <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
-        </a>
-        {
-          cv.links.github && (
-            <a
-              href={cv.links.github}
-              target="_blank"
-              rel="noopener"
-              class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper/60 px-5 py-3 text-sm backdrop-blur transition-[border-color,scale] duration-150 ease-(--ease-ui) hover:border-ink active:scale-[0.97]"
-            >
-              GitHub <span aria-hidden="true">↗</span>
-            </a>
-          )
-        }
-        {
-          cv.links.linkedin && (
-            <a
-              href={cv.links.linkedin}
-              target="_blank"
-              rel="noopener"
-              class="inline-flex items-center gap-2 rounded-full border border-rule bg-paper/60 px-5 py-3 text-sm backdrop-blur transition-[border-color,scale] duration-150 ease-(--ease-ui) hover:border-ink active:scale-[0.97]"
-            >
-              LinkedIn <span aria-hidden="true">↗</span>
-            </a>
-          )
-        }
-      </div>
+<section id="top" class="stage no-print" data-stage data-scene-set={scene}>
+  <div class="pin">
+    <div class="door" data-door role="img" aria-label={s.scene}>
+      {/* WebGL2 yoksa sahnenin yerine bu kare durur */}
+      <img class="poster" src={poster.src} width={poster.width} height={poster.height} alt="" loading="lazy" decoding="async" />
+      <canvas></canvas>
+      <div class="glow" data-glow></div>
     </div>
 
-    <!--
-      3D sahne: sayfa boyandıktan sonra yüklenir. Hazır olana kadar (ya da WebGL yoksa) portre görünür.
-      Sahne hazır olunca dış kutuya "is-ready" eklenir: portre küçülüp masadaki çerçeveye çekilir.
-      Çerçeveye (ya da "Portre" düğmesine) basınca "is-portrait": kamera fotoğrafa yaklaşır, portre
-      büyüyerek öne gelir; "Bilgisayara dön", Esc ya da portreye tıklamak masaya geri döndürür.
-    -->
-    <div data-hero-stage class="relative w-full lg:col-span-6 print:hidden">
-      <div data-hero-scene data-scene={JSON.stringify(sceneData)} class="relative aspect-[5/4] w-full lg:aspect-square">
-        {
-          photo && (
-            <figure class="pointer-events-none absolute inset-0 z-10 grid place-items-center">
-              <div class="hero-portrait relative aspect-[4/5] h-[86%]">
-                <span
-                  aria-hidden="true"
-                  class="absolute inset-0 translate-x-3 translate-y-3 rounded-t-full border border-accent/50 sm:translate-x-4 sm:translate-y-4"
-                />
-                <div class="portrait-unveil relative size-full overflow-hidden rounded-t-full shadow-[0_0_80px_-20px_var(--accent)]">
-                  <Picture
-                    src={photo.src}
-                    alt={t(photo.alt, lang)}
-                    formats={['avif']}
-                    fallbackFormat="webp"
-                    widths={[400, 600, 860]}
-                    sizes="(min-width: 1024px) 420px, 70vw"
-                    loading="eager"
-                    fetchpriority="high"
-                    class="absolute inset-0 size-full object-cover"
-                  />
-                  <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-(--photo-veil)" />
-                </div>
-              </div>
-            </figure>
-          )
-        }
-        <canvas
-          aria-hidden="true"
-          class="hero-canvas absolute inset-0 size-full opacity-0 transition-[opacity,filter] duration-700 [.is-ready_&]:opacity-100 [.is-ready.is-portrait_&]:opacity-25 [.is-ready.is-portrait_&]:blur-sm"
-        ></canvas>
-        <span
-          data-scene-tip
-          aria-hidden="true"
-          class="pointer-events-none absolute top-0 left-0 z-20 rounded-full bg-ink px-3 py-1.5 text-xs font-medium whitespace-nowrap text-paper opacity-0 shadow-lg transition-opacity [&.is-visible]:opacity-100"
-        ></span>
-        <button
-          type="button"
-          data-scene-back
-          hidden
-          class="absolute top-3 left-3 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-rule bg-paper/80 px-4 py-2 text-sm backdrop-blur transition-[border-color,scale] duration-150 ease-(--ease-ui) hover:border-accent active:scale-[0.97]"
-        >
-          <span aria-hidden="true">←</span>
-          {s.scene.back}
-        </button>
-        {
-          /*
-            Tıklanabilir noktalar: konumlarını sahne her karede yazar (nesnenin üstünde dururlar).
-            Açılışta kapak açıldıktan sonra belirir, portre modunda gizlenir. Etiket fareyle üzerine
-            gelince ya da klavyeyle seçince görünür; dokunmatik ekranlarda hep görünür.
-          */
-          sceneLinks.map((link, i) => {
-            const spot = [
-              'group/spot absolute top-0 left-0 z-20 -translate-x-3.5 -translate-y-1/2 inline-flex cursor-pointer items-center gap-2 outline-none',
-              // Görünmez, biraz daha geniş dokunma alanı (görünüş aynı)
-              "before:absolute before:-inset-2 before:content-['']",
-              'invisible opacity-0 transition-opacity duration-300',
-              '[.is-intro-done_&]:visible [.is-intro-done_&]:opacity-100',
-              '[.is-intro-done.is-portrait_&]:invisible [.is-intro-done.is-portrait_&]:opacity-0',
-            ].join(' ');
-            const dot = (
-              <>
-                <span class="relative grid size-7 shrink-0 place-items-center rounded-full border border-paper/70 bg-accent shadow-[0_0_22px_var(--accent)] transition-transform group-hover/spot:scale-115 group-focus-visible/spot:scale-115 group-focus-visible/spot:ring-2 group-focus-visible/spot:ring-ink">
-                  <span
-                    aria-hidden="true"
-                    class:list={[PING, PING_DELAYS[i % PING_DELAYS.length]]}
-                  />
-                  <span aria-hidden="true" class="relative size-2 rounded-full bg-paper" />
-                </span>
-                <span class="rounded-full bg-ink/90 px-2.5 py-1 font-mono text-[12px] print:text-[10px] tracking-[0.12em] whitespace-nowrap text-paper uppercase opacity-0 shadow-lg transition-opacity group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100 [@media(hover:none)]:opacity-100">
-                  {link.label}
-                </span>
-              </>
-            );
-            return link.href ? (
-              <a href={link.href} data-hotspot={link.action} class={spot}>
-                {dot}
-              </a>
-            ) : (
-              <button type="button" data-hotspot={link.action} class={spot}>
-                {dot}
-              </button>
-            );
-          })
-        }
+    <div class="hero" data-hero>
+      <div class="who">
+        <h1><span class="word"><span>{words[0]}</span></span>{' '}<span class="word"><span>{words[1]}</span></span></h1>
+        <p data-line>{t(cv.title, lang)}</p>
+        <p data-line class="where">{t(cv.location, lang)}{cv.openToWork && `. ${s.openToWork}.`}</p>
+      </div>
+      <div class="reel">
+        <p id="reel-label" data-line>{s.liveWork}</p>
+        <ul aria-labelledby="reel-label">
+          {
+            products.map(({ name, screen }) => (
+              <li data-line>
+                <button type="button" data-screen={screen} aria-pressed="false">
+                  {name}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
-  </div>
-
-  <div class="mt-16 grid gap-x-10 gap-y-10 border-t border-rule pt-10 lg:mt-20 lg:grid-cols-12 print:mt-3 print:block print:border-0 print:pt-0">
-    <p class="reveal max-w-[68ch] text-lg leading-relaxed text-pretty text-ink-2 [--i:5] print:max-w-none lg:col-span-7 lg:text-xl lg:leading-relaxed print:text-base print:text-ink">
-      {t(cv.summary, lang)}
-    </p>
-    <dl class="reveal grid content-start grid-cols-2 gap-x-8 gap-y-6 [--i:6] lg:col-span-5 print:mt-4 print:grid-cols-4 print:gap-x-5 print:gap-y-2 print:border-t print:border-rule print:pt-3">
-      {
-        facts.map((fact) => (
-          <div>
-            <dt class="font-mono text-[12px] print:text-[10px] tracking-[0.16em] text-accent uppercase print:text-ink-2">{fact.label}</dt>
-            <dd class="mt-1 text-[15px] leading-snug print:text-sm">{fact.value}</dd>
-          </div>
-        ))
-      }
-    </dl>
   </div>
 </section>
 
+<header class="print-only sheet">
+  <p class="name">{cv.name}</p>
+  <p class="role">{t(cv.title, lang)}, {t(cv.location, lang)}</p>
+  <ul>
+    {printContacts.map((item) => <li>{item}</li>)}
+  </ul>
+  <p class="summary">{t(cv.summary, lang)}</p>
+  <dl>
+    {
+      printFacts.map((fact) => (
+        <div>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</header>
+
 <script>
-  import type { HeroScene, SceneAction } from '../scripts/hero-scene';
+  import { playIntro } from '../scripts/acilis';
+  import { startScene } from '../scripts/salon';
 
-  // 3D sahne ilk boyamayı geciktirmesin: tarayıcı boşa çıkınca ayrı bir dosya olarak yüklenir.
-  // Veri tasarrufu açıksa sahne hiç yüklenmez, portre kalır.
-  const wrapper = document.querySelector<HTMLElement>('[data-hero-stage]');
-  const stage = wrapper?.querySelector<HTMLElement>('[data-hero-scene]');
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const root = document.documentElement;
+  const stage = document.querySelector<HTMLElement>('[data-stage]')!;
+  const hero = stage.querySelector<HTMLElement>('[data-hero]')!;
+  const door = stage.querySelector<HTMLElement>('[data-door]')!;
+  const buttons = [...stage.querySelectorAll<HTMLButtonElement>('[data-screen]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const { screens, views } = JSON.parse(stage.dataset.sceneSet!);
 
-  if (wrapper && stage && !saveData) {
-    const boot = async () => {
-      const canvas = stage.querySelector('canvas');
-      if (!canvas || !stage.dataset.scene) return;
-      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const { createHeroScene } = await import('../scripts/hero-scene');
-      // Yedek portre açılış animasyonunu bitirmeden masaya çekilmesin (tek öğede iki giriş olmasın)
-      const unveil = stage.querySelector('.portrait-unveil');
-      if (unveil) await Promise.allSettled(unveil.getAnimations().map((animation) => animation.finished));
+  let scene: ReturnType<typeof startScene> = null;
+  try {
+    scene = startScene(door.querySelector('canvas')!, screens, views, still);
+  } catch (error) {
+    console.warn('Salon sahnesi açılamadı, sabit görüntü gösteriliyor', error);
+  }
+  if (!scene) stage.classList.add('is-flat');
+  else if (still) stage.classList.add('is-still');
 
-      const portrait = stage.querySelector<HTMLElement>('.hero-portrait');
-      const back = stage.querySelector<HTMLButtonElement>('[data-scene-back]');
-      let scene: HeroScene | null = null;
-      let portraitOn = false;
+  // Bir ürün seçilince kendi ekranı parlar, diğerleri kısılır
+  const pick = (chosen?: HTMLButtonElement) => {
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button === chosen));
+    scene?.focus(chosen ? Number(chosen.dataset.screen) : -1);
+  };
+  let held: HTMLButtonElement | undefined;
+  for (const button of buttons) {
+    button.addEventListener('click', () => pick((held = held === button ? undefined : button)));
+    button.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && pick(button));
+    button.addEventListener('focus', () => button.matches(':focus-visible') && pick(button));
+    button.addEventListener('blur', () => pick((held = undefined)));
+  }
+  stage.querySelector('.reel ul')!.addEventListener('pointerleave', () => pick(held));
 
-      // Portre: önce 3D çerçeve masadan kalkıp kameraya uçar; tam önüne vardığında (sahne haber
-      // verir) yerini aynı boyuttan büyüyen net (HTML) portreye bırakır. Dönüşte tersi olur.
-      const openPortrait = () => {
-        if (portraitOn) return;
-        portraitOn = true;
-        portrait?.style.setProperty('--fdx', '0px');
-        portrait?.style.setProperty('--fdy', '0px');
-        portrait?.style.setProperty('--fds', '0.58');
-        portrait?.getBoundingClientRect();
-        wrapper.classList.add('has-opened');
-        scene?.focusPortrait(true);
-        if (back) {
-          back.hidden = false;
-          back.focus({ preventScroll: true });
-        }
-      };
+  // Yürüyüş, Hakkımda bölümünün üst kenarı görünmeden biter (.stage'in boyu ve .about'un kenar boşluğu)
+  const onScroll = () => {
+    if (still || !scene) return;
+    const walk = Math.min(1, Math.max(0, scrollY / (stage.offsetHeight - 1.7 * innerHeight)));
+    scene.setWalk(walk);
+    hero.style.setProperty('--fade', String(Math.max(0, 1 - walk * 3.6)));
+    hero.inert = walk > 0.28;
+    stage.toggleAttribute('data-light', walk > 0.86);
+    if (walk > 0.05 && buttons.some((button) => button.ariaPressed === 'true')) pick((held = undefined));
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
 
-      const closePortrait = () => {
-        if (!portraitOn) return;
-        portraitOn = false;
-        wrapper.classList.remove('is-portrait');
-        scene?.focusPortrait(false);
-        if (back) {
-          // Klavye odağı gizlenen düğmeyle birlikte kaybolmasın: portre noktasına döner
-          const hadFocus = back.contains(document.activeElement);
-          back.hidden = true;
-          if (hadFocus) stage.querySelector<HTMLElement>('[data-hotspot="portrait"]')?.focus({ preventScroll: true });
-        }
-      };
-
-      const run = (action: SceneAction) => {
-        if (action === 'portrait') openPortrait();
-        else wrapper.querySelector<HTMLAnchorElement>(`a[data-hotspot="${action}"]`)?.click();
-      };
-
-      scene = createHeroScene({
-        canvas,
-        container: stage,
-        data: JSON.parse(stage.dataset.scene),
-        reducedMotion,
-        onAction: run,
-        onPortraitShown: () => {
-          if (portraitOn) wrapper.classList.add('is-portrait');
-        },
-      });
-      if (!scene) return;
-      const ready = scene;
-      requestAnimationFrame(() => wrapper.classList.add('is-ready'));
-      // Noktalar yalnızca ilk açılışta kapağın açılmasını bekler; portreden dönüşte hemen gelir
-      window.setTimeout(() => wrapper.classList.add('is-intro-done'), reducedMotion ? 0 : 1800);
-
-      // Nesnelerin üstündeki noktalar: üzerine gelince nesne kalkar; portre noktası çerçeve gibi çalışır
-      for (const spot of stage.querySelectorAll<HTMLElement>('[data-hotspot]')) {
-        const action = spot.dataset.hotspot as SceneAction;
-        const on = () => ready.highlight(action);
-        const off = () => ready.highlight(null);
-        spot.addEventListener('pointerenter', on);
-        spot.addEventListener('pointerleave', off);
-        spot.addEventListener('focus', on);
-        spot.addEventListener('blur', off);
-        if (action === 'portrait') spot.addEventListener('click', () => run('portrait'));
-      }
-
-      back?.addEventListener('click', closePortrait);
-      portrait?.addEventListener('click', () => {
-        if (wrapper.classList.contains('is-portrait')) closePortrait();
-      });
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && wrapper.classList.contains('is-portrait')) closePortrait();
-      });
-    };
-    if ('requestIdleCallback' in window) requestIdleCallback(() => void boot(), { timeout: 1500 });
-    else setTimeout(() => void boot(), 300);
+  const ready = scene?.ready.catch(() => stage.classList.add('is-flat')) ?? Promise.resolve();
+  const light = () => scene?.light();
+  if ('intro' in root.dataset && scrollY === 0) {
+    const lines = [...document.querySelectorAll<HTMLElement>('[data-bar-line]'), ...hero.querySelectorAll<HTMLElement>('[data-line]')];
+    playIntro({ door, glow: door.querySelector('[data-glow]')!, words: [...hero.querySelectorAll<HTMLElement>('.word')], lines }, ready, light);
+  } else {
+    delete root.dataset.intro;
+    ready.then(light);
   }
 </script>
+
+<style>
+  .stage {
+    height: 290vh;
+  }
+
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .door,
+  .glow,
+  canvas,
+  .poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .poster {
+    object-fit: cover;
+    object-position: 58% 40%;
+  }
+
+  :global(.js) .stage:not(.is-flat) .poster,
+  .is-flat canvas {
+    display: none;
+  }
+
+  .glow {
+    background: var(--light);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Açılış başlayana kadar yalnızca karanlık */
+  :global([data-intro]) .pin > * {
+    visibility: hidden;
+  }
+
+  .hero {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 0 var(--page-pad) 34px;
+    opacity: var(--fade, 1);
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    font-size: clamp(52px, 8vw, 168px);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+
+  .word {
+    display: block;
+    width: fit-content;
+    white-space: nowrap;
+  }
+
+  .word > span {
+    display: block;
+  }
+
+  .who p {
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  .who .where {
+    color: #bdbbb7;
+  }
+
+  .reel {
+    text-align: right;
+  }
+
+  .reel > p {
+    margin-bottom: 6px;
+    color: #a5a3a0;
+    font-size: 16px;
+  }
+
+  .reel button {
+    padding: 3px 0;
+    color: #cfcdc9;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    transition: color 0.25s;
+  }
+
+  .reel ul:has([aria-pressed="true"]) button {
+    color: #8f8d8a;
+  }
+
+  .reel button:hover,
+  .reel ul:has([aria-pressed="true"]) button[aria-pressed="true"] {
+    color: #fff;
+  }
+
+  /* Sahne yürümüyorsa bölüm tek ekran; Hakkımda da altından başlar */
+  :global(html:not(.js)) .stage,
+  .stage.is-flat,
+  .stage.is-still {
+    height: auto;
+  }
+
+  /* Yan çevrilmiş telefon */
+  @media (max-height: 480px) {
+    .reel > p {
+      display: none;
+    }
+
+    .reel button {
+      font-size: 16px;
+    }
+
+    .hero {
+      padding-bottom: 16px;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: 46px;
+    }
+
+    .who p {
+      font-size: 16px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      padding-bottom: 22px;
+    }
+
+    h1 {
+      margin-bottom: 12px;
+      font-size: 15.4vw;
+    }
+
+    .who p {
+      font-size: 17px;
+    }
+
+    .reel {
+      text-align: left;
+    }
+
+    .reel > p {
+      margin-bottom: 0;
+      font-size: 15px;
+    }
+
+    .reel ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 16px;
+    }
+
+    .reel button {
+      min-height: 34px;
+      font-size: 17px;
+    }
+  }
+
+  .name {
+    font-size: 28pt;
+    font-weight: 600;
+    font-stretch: 88%;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .role {
+    margin-top: 2.4mm;
+    font-size: 11.5pt;
+    font-weight: 600;
+  }
+
+  .sheet ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6mm 5mm;
+    margin-top: 1.4mm;
+    font-size: 8.6pt;
+  }
+
+  .summary {
+    margin-top: 4mm;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 5mm;
+    margin-top: 3mm;
+    font-size: 8.6pt;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    color: var(--ink-2);
+  }
+</style>
