@@ -1,6 +1,7 @@
 ---
 // Giriş: ürün ekranlarının aydınlattığı salon. Ekranda sahne, baskıda ad ve iletişim bilgileri.
 import { cv, displayUrl, t } from '../data/cv';
+import { pieces } from '../data/logo';
 import { products, screens, views } from '../data/salon';
 import poster from '../assets/salon.webp';
 import { ui, type Lang } from '../i18n/ui';
@@ -45,6 +46,13 @@ const printContacts = [
       <canvas></canvas>
       <div class="glow" data-glow></div>
     </div>
+    {/* Yalnızca açılışta görünür */}
+    <svg class="mark" data-mark viewBox="0 0 92 90" aria-hidden="true">
+      <path d={pieces.left}></path>
+      <path d={pieces.right}></path>
+      <path d={pieces.arm}></path>
+      <path class="bar" d={pieces.bar}></path>
+    </svg>
 
     <div class="hero" data-hero>
       <div class="who">
@@ -142,7 +150,7 @@ const printContacts = [
   const light = () => scene?.light();
   if ('intro' in root.dataset && scrollY === 0) {
     const lines = [...document.querySelectorAll<HTMLElement>('[data-bar-line]'), ...hero.querySelectorAll<HTMLElement>('[data-line]')];
-    playIntro({ door, glow: door.querySelector('[data-glow]')!, words: [...hero.querySelectorAll<HTMLElement>('.word')], lines }, ready, light);
+    playIntro({ door, glow: door.querySelector('[data-glow]')!, mark: stage.querySelector('[data-mark]')!, words: [...hero.querySelectorAll<HTMLElement>('.word')], lines }, ready, light);
   } else {
     delete root.dataset.intro;
     ready.then(light);
@@ -187,6 +195,22 @@ const printContacts = [
     background: var(--light);
     opacity: 0;
     pointer-events: none;
+  }
+
+  .mark {
+    position: absolute;
+    inset: 0;
+    width: min(46vw, 36vh);
+    margin: auto;
+    overflow: visible;
+    fill: var(--light);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* A'nın kuşağı sol bacaktan sağa uzar */
+  .bar {
+    transform-box: fill-box;
+    transform-origin: left;
   }
 
   /* Açılış başlayana kadar yalnızca karanlık */
