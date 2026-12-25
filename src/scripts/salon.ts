@@ -87,7 +87,7 @@ void main(){
       }
     }
     // Yazıların durduğu ön taraf daha loş
-    light *= exp(-tFloor * .035) * mix(1., smoothstep(-.05, .46, gl_FragCoord.y / uRes.y), .7 * (1. - uFlat));
+    light *= exp(-tFloor * .035) * mix(1., smoothstep(-.05, .54, gl_FragCoord.y / uRes.y), .8 * (1. - uFlat));
   }
 
   // Havadaki pus

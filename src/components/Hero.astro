@@ -183,7 +183,7 @@ const printContacts = [
 
   .poster {
     object-fit: cover;
-    object-position: 58% 40%;
+    object-position: 58% 50%;
   }
 
   :global(.js) .stage:not(.is-flat) .poster,
@@ -229,9 +229,10 @@ const printContacts = [
     opacity: var(--fade, 1);
   }
 
+  /* Yükseklik sınırı, adı basık pencerelerde de KOBEDER ekranının (sahnenin üstten %60'ı) altında tutar */
   h1 {
     margin-bottom: 20px;
-    font-size: clamp(52px, 8vw, 168px);
+    font-size: clamp(52px, min(8vw, 22vh - 63px), 168px);
     line-height: 0.92;
     letter-spacing: -0.045em;
   }
