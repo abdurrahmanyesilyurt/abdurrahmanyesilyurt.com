@@ -20,7 +20,8 @@ Source code of my personal CV website — **[abdurrahmanyesilyurt.com](https://w
 
 - **Bilingual.** Turkish at `/`, English at `/en/`, with `hreflang` alternates and a sitemap.
 - **One content file.** All CV data lives in a typed [`src/data/cv.ts`](src/data/cv.ts); both languages sit side by side.
-- **Print-ready.** <kbd>Ctrl</kbd>+<kbd>P</kbd> (or the download button) produces a clean A4 PDF of the CV, with contact details at the top.
+- **CV download.** The PDF button downloads a two-page CV in the page's language ([`public/cv`](public/cv)).
+- **Print-ready.** <kbd>Ctrl</kbd>+<kbd>P</kbd> prints the page itself as a clean A4 CV, with contact details at the top.
 - **A hall lit by real products.** The home page opens in a dark hall whose only light comes from the screens of live products: one WebGL2 fragment shader, no 3D library ([`src/scripts/salon.ts`](src/scripts/salon.ts)). Scrolling walks through a screen into the About section. Browsers without WebGL2 get a still image.
 - **QR codes in print.** Each project on the printed CV carries a QR code to its public page, generated at build time (no third-party service).
 - **Writing.** A Markdown blog in both languages with RSS feeds, reading time and Prism syntax highlighting (class-based, so it works under the strict CSP).
@@ -62,6 +63,7 @@ src/
 ├── pages/               # / (tr), /en/, /yazilar/, /en/writing/, RSS, 404
 └── styles/global.css    # design tokens, prose, code theme, print styles
 public/
+├── cv/                  # the two-page CVs behind the PDF button (TR + EN)
 ├── site.js              # menu, print and opening helpers
 └── .well-known/security.txt
 scripts/check-csp.mjs    # CI guard for the Content Security Policy

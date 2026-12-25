@@ -85,11 +85,10 @@ export interface Certification {
   date?: string;
 }
 
-export type Cefr = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-
 export interface Language {
   name: Localized;
-  level: Cefr | 'native' | 'basic';
+  level: 'native' | 'advanced' | 'basic';
+  /** Eğitim bölümünde seviyenin yerine yazılır */
   note?: Localized;
 }
 
@@ -703,7 +702,7 @@ export const cv: CV = {
     { name: { tr: 'Türkçe', en: 'Turkish' }, level: 'native' },
     {
       name: { tr: 'İngilizce', en: 'English' },
-      level: 'C2',
+      level: 'advanced',
       note: {
         tr: 'İleri düzey okuma ve yazma; iyi düzey dinleme ve konuşma',
         en: 'Advanced reading and writing; strong listening and speaking',

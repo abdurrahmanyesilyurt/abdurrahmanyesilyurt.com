@@ -79,7 +79,7 @@ const jsonLdHtml = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 
     {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
 
-    <!-- Açılışı sayfa boyanmadan önce hazırlar; menü ve PDF düğmesi. CSP gereği harici dosya -->
+    <!-- Açılışı sayfa boyanmadan önce hazırlar; menü ve baskı. CSP gereği harici dosya -->
     <script is:inline src="/site.js"></script>
 
     <!-- Vercel Web Analytics: çerezsiz, kendi alan adından yüklenir (CSP: script-src 'self') -->

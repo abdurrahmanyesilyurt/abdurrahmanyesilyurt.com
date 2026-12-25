@@ -25,7 +25,7 @@ const printFacts = [
     label: s.facts.languages,
     value: cv.languages
       .filter((l) => l.level !== 'basic')
-      .map((l) => (l.level === 'native' ? t(l.name, lang) : `${t(l.name, lang)} (${l.level})`))
+      .map((l) => (l.level === 'native' ? t(l.name, lang) : `${t(l.name, lang)} (${s.levels[l.level].toLocaleLowerCase(lang)})`))
       .join(', '),
   },
   ...(cv.militaryService ? [{ label: s.facts.military, value: t(cv.militaryService, lang) }] : []),

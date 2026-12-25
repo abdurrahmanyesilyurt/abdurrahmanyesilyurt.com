@@ -24,11 +24,9 @@
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
 
-    // Menü dışına ya da menüdeki bir linke veya düğmeye tıklanınca menü kapanır
+    // Menü dışına ya da menüdeki bir linke tıklanınca menü kapanır
     const menu = target.closest('details[data-menu]');
-    closeMenus(menu && !target.closest('a, button') ? menu : null);
-
-    if (target.closest('[data-print]')) window.print();
+    closeMenus(menu && !target.closest('a') ? menu : null);
   });
 
   // Esc açık menüyü kapatır, odak menü düğmesine döner

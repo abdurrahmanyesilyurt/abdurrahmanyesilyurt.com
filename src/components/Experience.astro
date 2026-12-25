@@ -50,8 +50,8 @@ const entries = cv.experience.map((job) => {
       </article>
     ))
   }
-  {/* Ayrıntılar kapalı durduğu için hepsini tek seferde isteyene */}
-  <button type="button" data-print class="pdf no-print">{s.savePdf}</button>
+  {/* Ayrıntılar kapalı durduğu için hepsini tek dosyada isteyene */}
+  <a href={s.cvPdf.href} download class="pdf no-print">{s.cvPdf.label}</a>
 </Section>
 
 <style>
@@ -88,13 +88,14 @@ const entries = cv.experience.map((job) => {
   }
 
   .pdf {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
     margin-top: 18px;
     font-weight: 500;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.26em;
-    cursor: pointer;
   }
 
   .pdf:hover {

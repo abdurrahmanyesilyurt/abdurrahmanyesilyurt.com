@@ -9,8 +9,6 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = ui[lang];
-
-const levelName = (level: string) => (level === 'native' ? s.native : level === 'basic' ? s.basic : level);
 ---
 
 <Section id={s.sections.education.id} title={s.sections.education.label} class="education keep-together">
@@ -59,7 +57,7 @@ const levelName = (level: string) => (level === 'native' ? s.native : level === 
             {cv.languages.map((language) => (
               <li>
                 <b>{t(language.name, lang)}</b>
-                <span>{[levelName(language.level), language.note && t(language.note, lang)].filter(Boolean).join('. ')}</span>
+                <span>{language.note ? t(language.note, lang) : s.levels[language.level]}</span>
               </li>
             ))}
           </ul>

@@ -24,12 +24,12 @@ interface UI {
   openSource: string;
   present: string;
   facts: { focus: string; location: string; languages: string; military: string; education: string; status: string };
-  savePdf: string;
+  /** 2 sayfalık CV; dosyalar public/cv içinde */
+  cvPdf: { label: string; href: string };
   education: string;
   certifications: string;
   languages: string;
-  native: string;
-  basic: string;
+  levels: { native: string; advanced: string; basic: string };
   contactTitle: string;
   contactAccent: string;
   contactLinks: { email: string; github: string; linkedin: string };
@@ -81,12 +81,11 @@ export const ui: Record<Lang, UI> = {
     openSource: 'Açık kaynak projelerim',
     present: 'Günümüz',
     facts: { focus: 'Odak', location: 'Konum', languages: 'Diller', military: 'Askerlik', education: 'Eğitim', status: 'Durum' },
-    savePdf: 'PDF olarak kaydet',
+    cvPdf: { label: 'CV’yi indir (PDF)', href: '/cv/Ozgecmis-Abdurrahman-Yesilyurt-TR.pdf' },
     education: 'Eğitim',
     certifications: 'Sertifikalar',
     languages: 'Diller',
-    native: 'Anadil',
-    basic: 'Temel seviye',
+    levels: { native: 'Anadil', advanced: 'İleri seviye', basic: 'Temel seviye' },
     contactTitle: 'Bir projen ya da açık bir pozisyon mu var?',
     contactAccent: 'Konuşalım.',
     contactLinks: { email: 'E-posta', github: 'GitHub', linkedin: 'LinkedIn' },
@@ -134,12 +133,11 @@ export const ui: Record<Lang, UI> = {
     openSource: 'My open-source projects',
     present: 'Present',
     facts: { focus: 'Focus', location: 'Location', languages: 'Languages', military: 'Military service', education: 'Education', status: 'Status' },
-    savePdf: 'Save as PDF',
+    cvPdf: { label: 'Download CV (PDF)', href: '/cv/CV-Abdurrahman-Yesilyurt-EN.pdf' },
     education: 'Education',
     certifications: 'Certifications',
     languages: 'Languages',
-    native: 'Native',
-    basic: 'Basic',
+    levels: { native: 'Native', advanced: 'Advanced', basic: 'Basic' },
     contactTitle: 'Have a project or an open role?',
     contactAccent: 'Let’s talk.',
     contactLinks: { email: 'Email', github: 'GitHub', linkedin: 'LinkedIn' },

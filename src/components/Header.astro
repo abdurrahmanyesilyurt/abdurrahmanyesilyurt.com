@@ -49,16 +49,16 @@ const splitAt = cv.name.lastIndexOf(' ');
               </a>
             ))
           }
-          <button type="button" data-print class="panel-print">
-            {s.savePdf}
-          </button>
+          <a href={s.cvPdf.href} download class="panel-cv plain-link">
+            {s.cvPdf.label}
+          </a>
         </div>
       </nav>
     </details>
 
     <div class="tools" data-bar-line>
       <a href={otherHref} hreflang={otherLang} lang={otherLang} class="item plain-link">{languages[otherLang]}</a>
-      <button type="button" data-print class="item bar-print" title={s.savePdf} aria-label={s.savePdf}>PDF</button>
+      <a href={s.cvPdf.href} download class="item bar-cv plain-link" title={s.cvPdf.label} aria-label={s.cvPdf.label}>PDF</a>
     </div>
   </div>
 </header>
@@ -163,7 +163,7 @@ const splitAt = cv.name.lastIndexOf(' ');
   }
 
   .item:hover,
-  .panel-print:hover {
+  .panel-cv:hover {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.3em;
@@ -186,16 +186,14 @@ const splitAt = cv.name.lastIndexOf(' ');
     overflow-y: auto;
   }
 
-  .panel a,
-  .panel-print {
+  .panel a {
     display: flex;
     align-items: center;
     width: 100%;
     min-height: 54px;
-    cursor: pointer;
   }
 
-  .panel a {
+  .panel a:not(.panel-cv) {
     font-size: 30px;
     font-stretch: 88%;
     letter-spacing: -0.03em;
@@ -222,7 +220,7 @@ const splitAt = cv.name.lastIndexOf(' ');
     }
 
     .first,
-    .bar-print {
+    .bar-cv {
       display: none;
     }
 
@@ -232,7 +230,7 @@ const splitAt = cv.name.lastIndexOf(' ');
   }
 
   @media (min-width: 641px) {
-    .panel-print {
+    .panel .panel-cv {
       display: none;
     }
   }
