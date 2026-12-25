@@ -15,7 +15,8 @@ interface UI {
   navLabel: string;
   /** Telefon ve tablette bölüm menüsünü açan düğme */
   menu: string;
-  openToWork: string;
+  /** Aradığı pozisyon (girişte ve Hakkımda'da) ve çalışma şekli (yalnızca Hakkımda'da) */
+  openToWork: { role: string; mode: string };
   /** Giriş sahnesinin ekran okuyucuya söylediği */
   scene: string;
   /** Sahnedeki ürün listesinin başlığı */
@@ -73,7 +74,7 @@ export const ui: Record<Lang, UI> = {
     skipToContent: 'İçeriğe geç',
     navLabel: 'Bölümler',
     menu: 'Menü',
-    openToWork: 'Yeni fırsatlara açığım',
+    openToWork: { role: 'Tam zamanlı backend ya da full-stack pozisyon arıyorum.', mode: 'Uzaktan, hibrit ya da ofiste.' },
     scene: 'Karanlık bir salonda ışık veren dev ekranlar; her birinde yayındaki bir ürünün ana sayfası var.',
     liveWork: 'Yayındaki işlerim',
     openSource: 'Açık kaynak projelerim',
@@ -124,7 +125,7 @@ export const ui: Record<Lang, UI> = {
     skipToContent: 'Skip to content',
     navLabel: 'Sections',
     menu: 'Menu',
-    openToWork: 'Open to new opportunities',
+    openToWork: { role: 'Looking for a full-time backend or full-stack role.', mode: 'Remote, hybrid or on-site.' },
     scene: 'Giant glowing screens in a dark hall, each showing the home page of a live product.',
     liveWork: 'My live work',
     openSource: 'My open-source projects',

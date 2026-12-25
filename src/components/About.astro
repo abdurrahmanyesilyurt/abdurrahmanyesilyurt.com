@@ -21,7 +21,7 @@ const facts = [
     value: cv.languages.map((l) => `${t(l.name, lang)} (${s.levels[l.level].toLocaleLowerCase(lang)})`).join(', '),
   },
   ...(cv.militaryService ? [{ label: s.facts.military, value: t(cv.militaryService, lang) }] : []),
-  ...(cv.openToWork ? [{ label: s.facts.status, value: s.openToWork }] : []),
+  ...(cv.openToWork ? [{ label: s.facts.status, value: `${s.openToWork.role} ${s.openToWork.mode}` }] : []),
 ];
 ---
 

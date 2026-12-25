@@ -58,7 +58,7 @@ const printContacts = [
       <div class="who">
         <h1><span class="word"><span>{words[0]}</span></span>{' '}<span class="word"><span>{words[1]}</span></span></h1>
         <p data-line>{t(cv.title, lang)}</p>
-        <p data-line class="where">{t(cv.location, lang)}{cv.openToWork && `. ${s.openToWork}.`}</p>
+        <p data-line class="where">{t(cv.location, lang)}{cv.openToWork && `. ${s.openToWork.role}`}</p>
       </div>
       <div class="reel">
         <p id="reel-label" data-line>{s.liveWork}</p>
