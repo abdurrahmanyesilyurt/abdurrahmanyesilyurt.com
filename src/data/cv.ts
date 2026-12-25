@@ -637,7 +637,7 @@ export const cv: CV = {
   ],
 };
 
-/** Bildiğim ama sitede listelenmeyenler. Sayfada kullanılmaz; ilanlarla karşılaştırırken eksik sanılmasın diye burada */
+/** Kullandığım diğer teknolojiler; sayfada gösterilmez */
 export const moreSkills = [
   '.NET 8, .NET 10, ASP.NET Core MVC (Razor), ASP.NET Core Identity, Web API, REST, LINQ, Polly',
   'FastAPI, Socket.IO, mikroservis mimarisi; outbox, saga ve idempotency desenleri',
