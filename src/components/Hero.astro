@@ -106,6 +106,7 @@ const printContacts = [
   const hero = stage.querySelector<HTMLElement>('[data-hero]')!;
   const door = stage.querySelector<HTMLElement>('[data-door]')!;
   const buttons = [...stage.querySelectorAll<HTMLButtonElement>('[data-screen]')];
+  const about = document.querySelector<HTMLElement>('[data-arrive]')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const { screens, views } = JSON.parse(stage.dataset.sceneSet!);
 
@@ -132,13 +133,14 @@ const printContacts = [
   }
   stage.querySelector('.reel ul')!.addEventListener('pointerleave', () => pick(held));
 
-  // Yürüyüş, Hakkımda bölümünün üst kenarı görünmeden biter (.stage'in boyu ve .about'un kenar boşluğu)
+  // Yürüyüş sahnenin boyu kadar sürer. Hakkımda sahnenin üstüne biner, ilk satırları ekran ışığa dönerken belirir
   const onScroll = () => {
     if (still || !scene) return;
-    const walk = Math.min(1, Math.max(0, scrollY / (stage.offsetHeight - 1.7 * innerHeight)));
+    const walk = Math.min(1, Math.max(0, scrollY / (stage.offsetHeight - innerHeight)));
     scene.setWalk(walk);
     hero.style.setProperty('--fade', String(Math.max(0, 1 - walk * 3.6)));
     hero.inert = walk > 0.28;
+    about.style.setProperty('--arrive', String(Math.min(1, Math.max(0, (walk - 0.87) / 0.09))));
     stage.toggleAttribute('data-light', walk > 0.86);
     if (walk > 0.05 && buttons.some((button) => button.ariaPressed === 'true')) pick((held = undefined));
   };
@@ -159,7 +161,12 @@ const printContacts = [
 
 <style>
   .stage {
-    height: 290vh;
+    height: 210vh;
+  }
+
+  /* Telefonda adres çubuğu çekilince sabit ekranın altında kalan şerit */
+  .stage[data-light] {
+    background: var(--ground);
   }
 
   .pin {

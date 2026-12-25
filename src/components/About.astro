@@ -25,7 +25,7 @@ const facts = [
 ];
 ---
 
-<section id={s.sections.about.id} class="about no-print" data-light>
+<section id={s.sections.about.id} class="about no-print" data-light data-arrive>
   <div class="page">
     <h2>{s.sections.about.label}</h2>
     <p class="lead">{t(cv.about.lead, lang)}</p>
@@ -64,20 +64,30 @@ const facts = [
 </section>
 
 <style>
-  /* Sahnenin son yetmiş birimiyle örtüşür: ekran ışığa döndüğünde ilk satırlar gelmeye başlar */
+  /* Sahnenin son kısmının üstüne biner. O kısımda zemini saydamdır, arkada ışığa dönen ekran görünür;
+     --arrive değerini Hero.astro kaydırmaya göre verir */
   .about {
+    --overlap: 75vh;
     position: relative;
-    margin-top: -70vh;
+    margin-top: calc(var(--overlap) * -1);
     overflow: clip;
-    background: var(--ground);
+    background: linear-gradient(transparent calc(var(--overlap) - 1px), var(--ground) 0);
     color: var(--ink);
     padding-top: clamp(64px, 6vw, 96px);
+  }
+
+  .about > .page {
+    opacity: var(--arrive, 1);
   }
 
   :global(html:not(.js)) .about,
   :global(.is-flat) ~ .about,
   :global(.is-still) ~ .about {
-    margin-top: 0;
+    --overlap: 0px;
+  }
+
+  :global(.is-flat) ~ .about > .page {
+    opacity: 1;
   }
 
   h2 {
