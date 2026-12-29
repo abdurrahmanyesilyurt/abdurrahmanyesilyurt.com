@@ -1,0 +1,94 @@
+---
+// Dolmuşçu oyununun mağazalarda verilen gizlilik ve destek adresi. App Store, Google Play ve oyunun kendisi buraya bağlanır, adresi değişmesin.
+import Base from '../layouts/Base.astro';
+
+const mail = 'abdurrahmanyesilyurt4141@gmail.com';
+---
+
+<Base lang="tr" title="Dolmuşçu: gizlilik ve destek" description="Dolmuşçu: Para Üstü oyununun gizlilik metni ve destek adresi.">
+  <main class="page">
+    <a class="home" href="/">Abdurrahman Yeşilyurt</a>
+    <h1>Dolmuşçu</h1>
+    <article class="prose-cv prose">
+      <p>
+        Hem dolmuşu sürdüğün hem para üstü verdiğin telefon oyunu. Oyunu Abdurrahman Yeşilyurt yapıyor, App Store ve
+        Google Play’de Ekonaz hesabından yayınlanıyor.
+      </p>
+
+      <h2 id="destek">Destek</h2>
+      <p>
+        Takıldığın, bozulan ya da olsun istediğin bir şey varsa <a href={`mailto:${mail}`}>{mail}</a> adresine yaz.
+        Telefonunun modelini ve menünün altında yazan sürümü eklersen daha çabuk bakarım.
+      </p>
+
+      <h2 id="gizlilik">Gizlilik</h2>
+      <p>Son değişiklik: 30 Aralık 2026</p>
+      <p>
+        Oyunda üyelik, reklam ve satın alma yok. Adını, e-postanı, konumunu, rehberini ya da fotoğraflarını istemez ve
+        okumaz.
+      </p>
+
+      <h3>Telefonunda kalanlar</h3>
+      <ul>
+        <li>Kaçıncı günde olduğun, paran, garajın ve ayarların telefonunda saklanır, bize gelmez. Oyunu silince onlar da silinir. Telefonunun yedeği açıksa kendi iCloud ya da Google yedeğine girebilir.</li>
+        <li>Yatırarak dönmeyi seçersen telefonun eğimi okunur. Bu bilgi sadece o an direksiyonu çevirmek için kullanılır.</li>
+        <li>Yolcu seslendirmesini telefonunun kendi okuma sesi yapar.</li>
+      </ul>
+
+      <h3>Güncelleme denetimi</h3>
+      <p>
+        Oyun açılınca ve arada bir yeni sürüm var mı diye bakar. Bunu bizim için Expo (650 Industries, ABD) çalıştırıyor. Bu
+        sırada şunlar gider:
+      </p>
+      <ul>
+        <li>kurulum için rastgele üretilmiş bir numara; adına, hesabına ya da telefonunun kimliğine bağlı değildir</li>
+        <li>oyunun sürümü ve telefonun iPhone mu Android mi olduğu</li>
+        <li>oyun bir önceki sefer açılamadıysa hatanın metni ve açılamayan sürümün numarası</li>
+        <li>her internet bağlantısında olduğu gibi IP adresin</li>
+      </ul>
+      <p>
+        Bunlar yalnızca güncellemeyi ulaştırmak, kaç telefonda çalıştığını ve hangi sürümün bozuk olduğunu görmek için
+        kullanılır. Reklam için kullanılmaz, satılmaz, seni başka uygulamalarda izlemek için kullanılmaz. Ayrıntısı{' '}
+        <a href="https://expo.dev/privacy-explained" rel="noopener">Expo’nun gizlilik sayfasında</a>.
+      </p>
+
+      <h3>Sorun bildir düğmesi</h3>
+      <p>
+        Ayarlardaki düğme WhatsApp’ta hazır bir mesaj açar. İçinde oyunun sürümü, telefonunun modeli, ekran boyu ve oyun
+        ayarların yazar. Mesajı görürsün, istediğini silersin, göndermek sana kalır.
+      </p>
+
+      <h3>Çocuklar</h3>
+      <p>Oyun her yaşa uygundur. Çocuklardan bilerek kişisel bilgi toplamaz.</p>
+
+      <h3>Soruların ve silme isteği</h3>
+      <p>
+        Gizlilikle ilgili sorularını ve KVKK kapsamındaki isteklerini <a href={`mailto:${mail}`}>{mail}</a> adresine
+        yazabilirsin. Bu metin değişirse yenisi bu sayfada yayınlanır, tarihi de değişir.
+      </p>
+    </article>
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: var(--page-pad) clamp(64px, 10vw, 140px);
+  }
+
+  .home {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  h1 {
+    margin-top: clamp(48px, 9vw, 120px);
+    font-size: clamp(48px, 9vw, 132px);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  article {
+    margin-top: clamp(28px, 4vw, 56px);
+    max-width: 68ch;
+  }
+</style>
