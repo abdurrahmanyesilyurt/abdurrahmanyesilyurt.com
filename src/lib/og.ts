@@ -60,15 +60,17 @@ async function hall(): Promise<string> {
   return `data:image/jpeg;base64,${image.toString('base64')}`;
 }
 
+// border-box: satori 0.67'den beri boşluk (padding) yüksekliğe eklendiği için alttaki yazılar görselin dışına taşıyordu
 const page = (style: Record<string, unknown>, children: Node[]): Node =>
-  el({ width: OG_WIDTH, height: OG_HEIGHT, position: 'relative', fontFamily: SANS, fontWeight: 500, ...style }, children);
+  el({ width: OG_WIDTH, height: OG_HEIGHT, boxSizing: 'border-box', position: 'relative', fontFamily: SANS, fontWeight: 500, ...style }, children);
 
 export async function homeCard(lang: Lang): Promise<Node> {
   const size = { width: OG_WIDTH, height: OG_HEIGHT };
   return page({ backgroundColor: color.ground, color: color.ink, flexDirection: 'column', justifyContent: 'flex-end', padding: '0 56px 48px' }, [
     { type: 'img', props: { src: await hall(), ...size, style: { position: 'absolute', left: 0, top: 0, ...size } } },
-    el({ fontWeight: 600, fontSize: 94, lineHeight: 1.1, letterSpacing: -5 }, cv.name),
-    el({ marginTop: 14, justifyContent: 'space-between', fontSize: 30, letterSpacing: -0.5 }, [
+    // position: relative olmayan yazılar fotoğrafın altında kalıyor
+    el({ position: 'relative', fontWeight: 600, fontSize: 94, lineHeight: 1.1, letterSpacing: -5 }, cv.name),
+    el({ position: 'relative', marginTop: 14, justifyContent: 'space-between', fontSize: 30, letterSpacing: -0.5 }, [
       el({}, t(cv.title, lang)),
       el({ color: color.ink2 }, domain),
     ]),
